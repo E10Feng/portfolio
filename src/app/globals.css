@@ -13,7 +13,7 @@
   --water1:#8FE3FF; --water2:#3AAFE6; --stone1:#F3ECDF; --stone2:#D8CCB8; --path:#F6EBD3;
   --solar1:#3D5DAE; --solar2:#6C8EE0; --win:#CDEBFF; --glow:#7CF08C; --root:#9A7656;
   --accent:#FF7A59; --ink:#1E2B3A; --ink-dim:#4A5A6C; --accent-ink:#B5401A;
-  --panel:rgba(255,255,255,.84); --panel-line:rgba(255,255,255,.95); --chip:rgba(255,255,255,.6);
+  --panel:rgba(255,255,255,.84); --panel-line:rgba(40,70,110,.22); --chip:rgba(60,100,140,.10);
   --night:0;
 }
 :root[data-theme="night"] {

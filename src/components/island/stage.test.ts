@@ -14,10 +14,10 @@ describe("cameraFor", () => {
 
   it("targets the upper-centre point on narrow stages", () => {
     const c = cameraFor(box, 390);
-    expect(c.k).toBeCloseTo(1.4, 10);
-    expect(c.tx).toBeCloseTo(500 - 200 * 1.4, 10);
-    expect(c.tx).toBeCloseTo(220, 10);
-    expect(c.ty).toBeCloseTo(300 - 300 * 1.4, 10);
+    expect(c.k).toBeCloseTo(0.75, 10);
+    expect(c.tx).toBeCloseTo(500 - 200 * 0.75, 10);
+    expect(c.tx).toBeCloseTo(350, 10);
+    expect(c.ty).toBeCloseTo(205 - 300 * 0.75, 10);
     expect(cameraFor(box, 599)).toEqual(c);
   });
 });

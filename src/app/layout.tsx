@@ -22,6 +22,7 @@ const mono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://portfolio-e10.vercel.app"),
   title: "E10 Feng — AI Engineering Portfolio",
   description: "Explore the portfolio of E10 Feng, an AI and Systems Engineering intern. Specializing in Python, RAG architectures, and AI-driven solutions developed at NASA and beyond.",
   openGraph: {
