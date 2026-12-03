@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
+import { projects } from "@/data/projects";
 import { IslandScene } from "./IslandScene";
 import { PodTower } from "./PodTower";
 import { BUILDINGS, SECTION_ORDER } from "./buildings";
@@ -17,14 +18,24 @@ describe("IslandScene", () => {
     expect([...idx].sort((a, b) => a - b)).toEqual(idx);
   });
 
-  it("makes each building a focusable button labelled with its name", () => {
-    expect(count(m, 'role="button"')).toBe(5);
-    expect(count(m, 'tabindex="0"')).toBe(5);
-    for (const k of SECTION_ORDER) {
+  it("makes the four section buildings focusable buttons labelled with their names", () => {
+    expect(count(m, 'role="button"')).toBe(4);
+    expect(count(m, 'tabindex="0"')).toBe(4 + projects.length);
+    for (const k of SECTION_ORDER.filter((key) => key !== "work")) {
       const { name, kicker } = BUILDINGS[k];
       expect(m).toContain(`aria-label="${name}: open ${kicker.toLowerCase()}"`);
     }
-    expect(m).toContain('aria-label="Pod Tower: open work"');
+  });
+
+  it("links every pod to its project, with older projects below newer ones", () => {
+    const links = [...m.matchAll(/class="pod-link" href="([^"]+)"/g)].map((match) => match[1]);
+    expect(links).toHaveLength(projects.length);
+    expect(new Set(links)).toEqual(new Set(projects.map((project) => `/projects/${project.id}`)));
+    expect(links[0]).toBe("/projects/derm-fairness-project");
+    expect(links.at(-1)).toBe("/projects/western-blot-mcp");
+    for (const project of projects) {
+      expect(m).toContain(`href="/projects/${project.id}" aria-label="${project.title}"`);
+    }
   });
 
   it("has the scene frame, camera group and day/night layers", () => {
@@ -34,9 +45,12 @@ describe("IslandScene", () => {
     expect(count(m, 'class="d-only"')).toBe(1);
   });
 
-  it("renders a label tag per building", () => {
-    expect(count(m, 'class="tag"')).toBe(5);
-    for (const k of SECTION_ORDER) expect(m).toContain(`>${BUILDINGS[k].name}</text>`);
+  it("renders labels for the four section buildings and every pod", () => {
+    expect(count(m, 'class="tag"')).toBe(4);
+    expect(count(m, 'class="pod-label"')).toBe(projects.length);
+    for (const k of SECTION_ORDER.filter((key) => key !== "work")) {
+      expect(m).toContain(`>${BUILDINGS[k].name}</text>`);
+    }
   });
 
   it("keeps the swimmer inside the Lap Pool hotspot", () => {
@@ -70,7 +84,7 @@ describe("BUILDINGS", () => {
 });
 
 describe("non-interactive building", () => {
-  it("drops button semantics", () => {
+  it("drops link semantics", () => {
     const p = renderToStaticMarkup(
       <svg>
         <PodTower interactive={false} />
@@ -79,6 +93,7 @@ describe("non-interactive building", () => {
     expect(p).toContain('data-section="work"');
     expect(p).toContain('aria-hidden="true"');
     expect(p).not.toContain('role="button"');
+    expect(p).not.toContain('href="/projects/');
     expect(p).not.toContain("tabindex");
   });
 });

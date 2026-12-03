@@ -9,7 +9,7 @@ import { PostBox } from "./PostBox";
 /** The whole floating island. Buildings paint back → front, matching SECTION_ORDER. */
 export function IslandScene() {
   return (
-    <svg viewBox="0 0 1000 820" role="group" aria-label="Floating island. Each building opens a section.">
+    <svg viewBox="0 0 1000 820" role="group" aria-label="Floating island. Tower pods open projects. Other buildings open sections.">
       <SceneDefs />
       <g data-cam="">
         <g className="bob">

@@ -8,8 +8,8 @@ const FIT = { maxScale: 2.3, maxW: 520, maxH: 560 } as const;
 /** Scene viewBox (IslandScene `viewBox="0 0 1000 820"`, preserveAspectRatio meet). */
 const VIEW_W = 1000;
 const VIEW_H = 820;
-// Mirrors `.top` (title + toggle pinned at the top) in island.css.
-const HEADER_PX = 96;
+// Clears the header and compact island index in island.css.
+const HEADER_PX = 124;
 // Mirrors `.panel` in the `@container (max-width: 600px)` block of island.css: max-height 52%, bottom 12px.
 const SHEET_FRACTION = 0.52;
 const SHEET_GAP_PX = 24; // sheet bottom margin (12) + breathing room (12)

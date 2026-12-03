@@ -1,7 +1,7 @@
 import { BUILDINGS, type SectionKey } from "@/components/island/buildings";
 import { about as aboutData, type About } from "@/data/about";
 import { contactLinks, type ContactLink } from "@/data/contact";
-import { projects } from "@/data/projects";
+import { newestProjectsFirst, projects } from "@/data/projects";
 import { resumeItems } from "@/data/resume";
 import { getAllThoughts, type Thought } from "@/lib/thoughts";
 import type { ProjectItem, ResumeItem } from "@/types";
@@ -53,9 +53,7 @@ function formatMonthYear(date: string | undefined): string {
 }
 
 export function buildSections(input: SectionInput): SectionMap {
-  const sortKey = (p: ProjectItem) => p.date ?? `${p.year}-01-01`;
-  const work = [...input.projects]
-    .sort((a, b) => sortKey(b).localeCompare(sortKey(a)))
+  const work = newestProjectsFirst(input.projects)
     .map((p): SectionItem => ({
       title: p.title,
       meta: String(p.year),

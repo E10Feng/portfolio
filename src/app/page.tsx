@@ -1,5 +1,4 @@
 import { HomeHeader } from "@/components/island/HomeHeader"
-import { IndexStrip } from "@/components/island/IndexStrip"
 import { IslandScene } from "@/components/island/IslandScene"
 import { IslandStage } from "@/components/island/IslandStage"
 import { NightAmbience } from "@/components/island/NightAmbience"
@@ -22,9 +21,8 @@ export default function Home() {
             <IslandScene />
           </IslandStage>
           <NightAmbience />
-          <p className="hint-line mono">tap a building to explore</p>
+          <p className="hint-line mono">tap a pod or building to explore</p>
         </div>
-        <IndexStrip sections={sections} />
       </main>
     </>
   )

@@ -121,3 +121,8 @@ export const projects: ProjectItem[] = [
     ]
   },
 ]
+
+export function newestProjectsFirst(items: ProjectItem[]) {
+  const date = (project: ProjectItem) => project.date ?? `${project.year}-01-01`;
+  return [...items].sort((a, b) => date(b).localeCompare(date(a)));
+}

@@ -1,16 +1,16 @@
 import { Fragment, type CSSProperties } from "react";
 import { ellipseRadii, project as P, smoothPath, type Point } from "@/lib/iso";
+import { newestProjectsFirst, projects } from "@/data/projects";
 import { Bracket, Bush, IsoCylinder, Shroom } from "./primitives";
 import { NightOnly } from "./Mutation";
-import { Hotspot } from "./Hotspot";
 
-/** Five stacked glass pods, alternating offset and shrinking (mockup 289–294). */
-const PODS = [0, 1, 2, 3, 4].map((i) => {
-  const z = 0.7 + i * 1.38;
+const PODS = newestProjectsFirst(projects).reverse().map((project, i, ordered) => {
+  const floor = i / Math.max(1, ordered.length - 1);
+  const z = 0.7 + floor * 5.8;
   const dx = i % 2 ? 0.35 : -0.3;
   const dy = i % 2 ? -0.3 : 0.3;
-  const r = 1.35 - i * 0.07;
-  return { z, r, cx: 3.4 + dx, cy: 3.4 + dy };
+  const r = 1.35 - floor * 0.28;
+  return { project, z, r, cx: 3.4 + dx, cy: 3.4 + dy };
 });
 
 const VINE: Point[] = PODS.flatMap(({ z, r, cx, cy }) => [
@@ -24,18 +24,30 @@ const TOP = P(3.4, 3.4, 7.8);
 export function PodTower({ interactive = true }: { interactive?: boolean }) {
   const vd = smoothPath(VINE);
   return (
-    <Hotspot section="work" interactive={interactive}>
+    <g data-section="work" aria-hidden={interactive ? undefined : true}>
       <IsoCylinder x={3.4} y={3.4} z={0} r={1.5} h={0.35} side="url(#stone)" top="var(--stone1)" />
       <IsoCylinder x={3.4} y={3.4} z={0.35} r={0.28} h={7.4} side="url(#glassS)" top="var(--edge)" edge="var(--edge)" />
-      {PODS.map(({ z, r, cx, cy }, i) => {
+      {PODS.map(({ project, z, r, cx, cy }) => {
         const wl = P(cx, cy, z + 0.2);
-        return (
-          <Fragment key={i}>
-            <IsoCylinder x={cx} y={cy} z={z} r={r} h={0.72} side="url(#glassS)" top="url(#glassT)" edge="var(--edge)" />
+        const labelX = wl[0] + ellipseRadii(r).rx + 9;
+        const art = (
+          <>
+            <IsoCylinder x={cx} y={cy} z={z} r={r} h={0.56} side="url(#glassS)" top="url(#glassT)" edge="var(--edge)" />
             <ellipse cx={wl[0]} cy={wl[1] + 4} rx={ellipseRadii(r).rx * 0.55} ry={4} fill="var(--win)" opacity={0.7} className="gloww" />
-            <Bush x={cx - 0.5} y={cy + 0.3} z={z + 0.72} s={0.55} />
-            <Bush x={cx + 0.4} y={cy - 0.2} z={z + 0.72} s={0.45} />
-          </Fragment>
+            <Bush x={cx - 0.5} y={cy + 0.3} z={z + 0.56} s={0.55} />
+            <Bush x={cx + 0.4} y={cy - 0.2} z={z + 0.56} s={0.45} />
+          </>
+        );
+        return interactive ? (
+          <a key={project.id} className="pod-link" href={`/projects/${project.id}`} aria-label={project.title} tabIndex={0}>
+            {art}
+            <g className="pod-label" aria-hidden="true">
+              <rect x={labelX} y={wl[1] - 14} width={project.title.length * 8 + 18} height={24} rx={8} />
+              <text x={labelX + 9} y={wl[1] + 3}>{project.title}</text>
+            </g>
+          </a>
+        ) : (
+          <Fragment key={project.id}>{art}</Fragment>
         );
       })}
       {/* turbine */}
@@ -84,6 +96,6 @@ export function PodTower({ interactive = true }: { interactive?: boolean }) {
         <Shroom x={3.1} y={3.6} s={1.3} z={7.75} />
         <Shroom x={3.7} y={3.2} s={0.9} z={7.75} />
       </NightOnly>
-    </Hotspot>
+    </g>
   );
 }

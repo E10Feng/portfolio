@@ -5,6 +5,7 @@ import { cameraTransform, IDENTITY_CAMERA, type BBox } from "@/lib/iso";
 import { prefersReducedMotion } from "@/lib/motionPreferences";
 import type { SectionMap } from "@/lib/sections";
 import { SECTION_ORDER, type SectionKey } from "./buildings";
+import { IslandIndex } from "./IslandIndex";
 import { SectionPanel } from "./SectionPanel";
 import { cameraFor, parseAt, urlFor } from "./stage";
 
@@ -34,7 +35,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
 
   // Imperative mirrors of the open state, read by DOM listeners.
   const activeRef = useRef<SectionKey | null>(null);
-  const openerRef = useRef<SVGElement | null>(null);
+  const openerRef = useRef<HTMLElement | SVGElement | null>(null);
   const focusHeadingRef = useRef(false);
   const bboxes = useRef(new Map<SectionKey, BBox>());
 
@@ -44,7 +45,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   );
 
   /**
-   * Building bbox in scene units (the camera's space), cached per section. The label tag and
+   * Building bbox in scene units (the camera's space), cached per section. Labels and
    * night-only mutations are excluded (display:none drops them from getBBox) so framing is the
    * same in both themes and mid-grow, and matches the mockup's day-geometry camera.
    */
@@ -54,7 +55,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       if (hit) return hit;
       const g = hotspot(key);
       if (!g) return null;
-      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .n-only")];
+      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .pod-label, .n-only")];
       skip.forEach((el) => (el.style.display = "none"));
       const b = g.getBBox();
       skip.forEach((el) => (el.style.display = ""));
@@ -88,9 +89,10 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   }, []);
 
   const open = useCallback(
-    (key: SectionKey) => {
+    (key: SectionKey, opener?: HTMLElement) => {
       activeRef.current = key;
-      openerRef.current = hotspot(key);
+      const building = hotspot(key);
+      openerRef.current = opener ?? (key === "work" ? building?.querySelector<SVGAElement>(".pod-link") ?? null : building);
       focusHeadingRef.current = true;
       applyCamera(key);
       markHot(key);
@@ -118,7 +120,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     const root = rootRef.current;
     if (!root) return;
     const hotFrom = (target: EventTarget | null) => {
-      const el = target instanceof Element ? target.closest("[data-section]") : null;
+      const el = target instanceof Element ? target.closest('[data-section][role="button"]') : null;
       return el && root.contains(el) ? el : null;
     };
     const onClick = (e: MouseEvent) => {
@@ -140,34 +142,32 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
-    // Index links (`/?at=<key>`) live outside the stage: open in place instead of navigating,
-    // since `history.replaceState` state is not driven by the router.
+    // Open the index's section links in place and keep normal navigation for modified clicks.
     const onIndexLink = (e: MouseEvent) => {
       if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href^='/?at=']") : null;
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("#index a[href^='/?at=']") : null;
       const key = a && asKey(parseAt(new URL(a.href).search));
-      if (!key) return;
+      if (!a || !key) return;
       e.preventDefault();
       e.stopPropagation(); // capture phase: keep next/link from also pushing a route
-      if (activeRef.current !== key) open(key);
-      root.scrollIntoView({ block: "start", behavior: instant ? "instant" : "smooth" });
+      if (activeRef.current !== key) open(key, a);
     };
     const ro = new ResizeObserver(() => {
       if (activeRef.current) applyCamera(activeRef.current);
     });
     root.addEventListener("click", onClick);
-    document.addEventListener("click", onIndexLink, true);
+    root.addEventListener("click", onIndexLink, true);
     root.addEventListener("keydown", onKeyDown);
     window.addEventListener("keydown", onEsc);
     ro.observe(root);
     return () => {
       root.removeEventListener("click", onClick);
-      document.removeEventListener("click", onIndexLink, true);
+      root.removeEventListener("click", onIndexLink, true);
       root.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keydown", onEsc);
       ro.disconnect();
     };
-  }, [applyCamera, close, open, instant]);
+  }, [applyCamera, close, open]);
 
   // After the first frame (getBBox needs layout): measure every building up front, so the brief
   // display toggle in measure() happens before anyone is watching, then honour `?at=<key>`.
@@ -196,6 +196,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   const cls = ["stage", hint && "hint", active && "zoomed", instant && "instant"].filter(Boolean).join(" ");
   return (
     <div ref={rootRef} className={cls}>
+      <IslandIndex sections={sections} />
       {children}
       <SectionPanel section={active ? sections[active] : null} onClose={close} />
     </div>

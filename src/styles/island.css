@@ -44,6 +44,13 @@
 .tag .k { fill: var(--accent); font: 500 9.5px var(--font-plex), ui-monospace, monospace; letter-spacing: .12em; }
 [data-theme="night"] .tag .k { fill: #A3155C; }
 
+.pod-link { cursor: pointer; }
+.pod-link:hover, .pod-link:focus-visible { filter: drop-shadow(0 0 5px var(--edge)); }
+.pod-label { opacity: 0; pointer-events: none; }
+.pod-link:hover .pod-label, .pod-link:focus-visible .pod-label { opacity: 1; }
+.pod-label rect { fill: var(--ink); }
+.pod-label text { fill: var(--sky2); font: 600 14px var(--font-bricolage), system-ui, sans-serif; }
+
 .glowy { transition: filter .7s; }
 [data-theme="night"] .glowy { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); }
 [data-theme="night"] .glowc { filter: drop-shadow(0 0 5px var(--cap1)) drop-shadow(0 0 12px var(--cap1)); }
@@ -95,12 +102,11 @@
 canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: var(--night); transition: opacity .8s; }
 
 .hint-line { position: absolute; z-index: 3; left: 50%; bottom: 14px; transform: translateX(-50%); color: var(--ink-dim); white-space: nowrap; transition: opacity .4s; }
-.stage.zoomed + .hint-line { opacity: 0; }
-.navchips { position: absolute; z-index: 4; left: 18px; bottom: 14px; display: none; }
+.stage.zoomed ~ .hint-line { opacity: 0; }
 
 /* ---------- section panel (mockup 139–158) ---------- */
 .panel {
-  position: absolute; z-index: 5; top: 74px; right: 16px; bottom: 16px; width: min(340px, 46%);
+  position: absolute; z-index: 5; top: 128px; right: 16px; bottom: 16px; width: min(340px, 46%);
   background: var(--panel); border: 1px solid var(--panel-line); border-radius: 22px; backdrop-filter: blur(16px) saturate(1.3);
   box-shadow: 0 30px 60px -30px rgba(20,30,70,.5); padding: 20px 20px 18px; overflow: auto;
   transform: translateX(calc(100% + 30px)); transition: transform .6s cubic-bezier(.65,0,.25,1) .15s;
@@ -138,6 +144,7 @@ canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 
 @media (hover: none) {
   .tag { opacity: 1; transform: none; }
+  .stage:not(.zoomed) .pod-label { opacity: 1; }
 }
 
 /* Detail pages */
@@ -147,7 +154,7 @@ canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer
   .detail-fade { animation: none; }
 }
 
-/* Home page: stage wrapper, skip link, hint line, index strip */
+/* Home page: stage wrapper and skip link */
 .stage-wrap { position: relative; overflow: clip; }
 .hint-line { font-size: 10.5px; }
 .skip-link { position: absolute; left: 8px; top: 8px; z-index: 50; padding: 8px 12px; border-radius: 8px;
@@ -155,14 +162,59 @@ canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer
   font: 500 12px var(--font-plex), ui-monospace, monospace; text-decoration: none;
   transform: translateY(-200%); }
 .skip-link:focus-visible { transform: none; }
-.index-strip { position: relative; z-index: 3; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 20px 24px;
-  padding: 22px 18px 28px; background: var(--chip); border-top: 1px solid var(--panel-line); backdrop-filter: blur(8px); }
-.index-strip h2 { margin: 0 0 8px; font: 500 10.5px var(--font-plex), ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
-.index-strip h2 a { color: var(--accent-ink); text-decoration: none; }
-.index-strip h2 a:hover, .index-strip h2 a:focus-visible { text-decoration: underline; }
-.index-strip .index-more { display: inline-block; margin-top: 8px; font: 500 12px var(--font-plex), ui-monospace, monospace; color: var(--accent-ink); text-decoration: none; }
-.index-strip .index-more:hover, .index-strip .index-more:focus-visible { text-decoration: underline; }
-.index-strip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.index-strip li { font-size: 13.5px; color: var(--ink-dim); }
-.index-strip li a { color: var(--ink-dim); text-decoration: none; }
-.index-strip li a:hover, .index-strip li a:focus-visible { color: var(--ink); text-decoration: underline; }
+/* Island index: compact section links, with full lists along the scene's wide margins. */
+.island-index {
+  position: absolute; z-index: 3; inset: 76px 8px auto;
+  display: flex; justify-content: center; flex-wrap: wrap; gap: 4px;
+  pointer-events: none;
+}
+.island-index:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 3px; border-radius: 12px; }
+.island-index-group { display: contents; }
+.island-index h2 { margin: 0; font: 600 12px var(--font-instrument), system-ui, sans-serif; }
+.island-index a { color: inherit; text-decoration: none; }
+.island-index a:hover, .island-index a:focus-visible { text-decoration: underline; }
+.island-index h2 a {
+  display: grid; place-items: center; min-height: 40px; padding: 0 9px;
+  border: 1px solid var(--panel-line); border-radius: 999px;
+  background: var(--chip); color: var(--ink); backdrop-filter: blur(8px);
+  pointer-events: auto;
+}
+.island-index ul, .island-index .index-more { display: none; }
+
+@media (max-height: 560px) {
+  .stage:not(.zoomed) .island-index { top: auto; bottom: 46px; }
+}
+
+@media (min-width: 1100px) and (min-height: 680px) and (min-aspect-ratio: 7/5) {
+  .stage:not(.zoomed) .island-index {
+    inset: 17% 20px 58px;
+    justify-content: space-between; align-items: start; flex-wrap: nowrap;
+  }
+  .stage:not(.zoomed) .island-index-group {
+    display: grid; gap: 14px; align-content: start;
+    width: min(15vw, 208px); max-height: 100%; overflow: auto;
+    padding: 3px;
+  }
+  .stage:not(.zoomed) .island-index-group + .island-index-group {
+    margin-top: 28px; max-height: calc(100% - 28px);
+  }
+  .stage:not(.zoomed) .island-index-section {
+    padding: 12px 13px; border: 1px solid var(--panel-line); border-radius: 16px;
+    background: var(--chip); backdrop-filter: blur(8px); pointer-events: auto;
+  }
+  .stage:not(.zoomed) .island-index h2 a {
+    display: inline-block; min-height: 0; padding: 0;
+    border: 0; background: none; backdrop-filter: none;
+    color: var(--accent-ink);
+    font: 500 11px var(--font-plex), ui-monospace, monospace;
+    letter-spacing: .09em; text-transform: uppercase;
+  }
+  .stage:not(.zoomed) .island-index ul {
+    display: grid; gap: 5px; list-style: none; margin: 8px 0 0; padding: 0;
+    color: var(--ink); font-size: 14px; line-height: 1.3; overflow-wrap: anywhere;
+  }
+  .stage:not(.zoomed) .island-index .index-more {
+    display: inline-block; margin-top: 8px;
+    color: var(--accent-ink); font-size: 13px;
+  }
+}
