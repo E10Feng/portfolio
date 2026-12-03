@@ -1,51 +1,43 @@
 import Link from "next/link";
-import { BUILDINGS, type SectionKey } from "./buildings";
-import type { Section, SectionMap } from "@/lib/sections";
+import { FileText, Github, Linkedin, type LucideIcon } from "lucide-react";
+import { contactLinks } from "@/data/contact";
+import { BUILDINGS, SECTION_ORDER, type SectionKey } from "./buildings";
 
-const GROUPS: SectionKey[][] = [
-  ["work", "writing"],
-  ["experience", "about", "contact"],
-];
+const shortcutIcons: Partial<Record<string, LucideIcon>> = {
+  GitHub: Github,
+  LinkedIn: Linkedin,
+  Résumé: FileText,
+};
 
-function IndexSection({ section }: { section: Section }) {
-  const label = BUILDINGS[section.key].kicker.toLowerCase();
-  return (
-    <section className="island-index-section">
-      <h2>
-        <Link href={`/?at=${section.key}`}>{label[0].toUpperCase() + label.slice(1)}</Link>
-      </h2>
-      {section.items.length > 0 && (
-        <ul>
-          {section.items.map((item) => (
-            <li key={item.title}>
-              {item.href ? (
-                item.external ? (
-                  <a href={item.href} {...(/^https?:/i.test(item.href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}>{item.title}</a>
-                ) : (
-                  <Link href={item.href}>{item.title}</Link>
-                )
-              ) : (
-                <span>{item.title}</span>
-              )}
-            </li>
-          ))}
-        </ul>
-      )}
-      {section.more && (
-        <Link className="index-more" href={section.more.href}>{section.more.label} →</Link>
-      )}
-    </section>
-  );
-}
-
-export function IslandIndex({ sections }: { sections: SectionMap }) {
+export function IslandIndex({ active }: { active: SectionKey | null }) {
   return (
     <nav aria-label="Island index" id="index" tabIndex={-1} className="island-index">
-      {GROUPS.map((group) => (
-        <div key={group[0]} className="island-index-group">
-          {group.map((key) => <IndexSection key={key} section={sections[key]} />)}
+      <div className="island-categories">
+        {SECTION_ORDER.map((key) => (
+          <Link
+            key={key}
+            href={`/?at=${key}`}
+            data-index-section={key}
+            aria-controls="section-panel"
+            aria-expanded={active === key}
+          >
+            {BUILDINGS[key].kicker}
+          </Link>
+        ))}
+      </div>
+      {!active && (
+        <div className="island-shortcuts">
+          {contactLinks.map(({ label, href }) => {
+            const Icon = shortcutIcons[label];
+            if (!Icon) return null;
+            return (
+              <a key={label} href={href} data-index-shortcut={label} aria-label={label} title={label}>
+                <Icon size={20} aria-hidden="true" />
+              </a>
+            );
+          })}
         </div>
-      ))}
+      )}
     </nav>
   );
 }

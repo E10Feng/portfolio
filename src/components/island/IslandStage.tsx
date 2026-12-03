@@ -150,7 +150,8 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       if (!a || !key) return;
       e.preventDefault();
       e.stopPropagation(); // capture phase: keep next/link from also pushing a route
-      if (activeRef.current !== key) open(key, a);
+      if (activeRef.current === key) close();
+      else open(key, a);
     };
     const ro = new ResizeObserver(() => {
       if (activeRef.current) applyCamera(activeRef.current);
@@ -196,7 +197,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   const cls = ["stage", hint && "hint", active && "zoomed", instant && "instant"].filter(Boolean).join(" ");
   return (
     <div ref={rootRef} className={cls}>
-      <IslandIndex sections={sections} />
+      <IslandIndex active={active} />
       {children}
       <SectionPanel section={active ? sections[active] : null} onClose={close} />
     </div>

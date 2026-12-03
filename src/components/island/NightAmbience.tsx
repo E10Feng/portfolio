@@ -1,14 +1,29 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { prefersReducedMotion } from "@/lib/motionPreferences";
 
 const COUNT = 60;
 const COLORS = ["62,242,224", "255,79,163", "184,255,74", "255,177,59"];
+const SPRITE_SIZE = 48;
+const FRAME_MS = 1000 / 60;
 
-type Spore = { x: number; y: number; r: number; v: number; ph: number; c: string };
+type Spore = { x: number; y: number; r: number; v: number; ph: number; color: number };
 
 const isNight = () => document.documentElement.dataset.theme === "night";
+
+function makeGlow(color: string) {
+  const sprite = document.createElement("canvas");
+  sprite.width = sprite.height = SPRITE_SIZE;
+  const ctx = sprite.getContext("2d");
+  if (!ctx) return sprite;
+  const radius = SPRITE_SIZE / 2;
+  const gradient = ctx.createRadialGradient(radius, radius, 0, radius, radius, radius);
+  gradient.addColorStop(0, `rgba(${color},0.9)`);
+  gradient.addColorStop(1, `rgba(${color},0)`);
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, SPRITE_SIZE, SPRITE_SIZE);
+  return sprite;
+}
 
 /**
  * Night mist and drifting spores, scoped to the stage area (mockup 174–180, 576–605).
@@ -19,10 +34,11 @@ export function NightAmbience() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) return;
     const cv = canvasRef.current;
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return;
+    const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    let glows: HTMLCanvasElement[] | undefined;
 
     let W = 0;
     let H = 0;
@@ -35,13 +51,13 @@ export function NightAmbience() {
       r: 0.6 + rnd() * 1.8,
       v: 0.15 + rnd() * 0.4,
       ph: rnd() * 6.28,
-      c: COLORS[Math.floor(rnd() * COLORS.length)],
+      color: Math.floor(rnd() * COLORS.length),
     }));
 
     const size = () => {
       const r = cv.getBoundingClientRect();
       if (!r.width || !r.height) return; // not laid out; keep the last size
-      const d = Math.min(window.devicePixelRatio || 1, 2);
+      if (W === r.width && H === r.height) return;
       const sx = W ? r.width / W : r.width;
       const sy = H ? r.height / H : r.height;
       for (const p of spores) {
@@ -50,39 +66,40 @@ export function NightAmbience() {
       }
       W = r.width;
       H = r.height;
-      cv.width = Math.round(W * d);
-      cv.height = Math.round(H * d);
-      ctx.setTransform(d, 0, 0, d, 0, 0);
+      // Soft halos can use a smaller backing buffer even on high-DPI displays.
+      const scale = Math.min(1, 1600 / W, 900 / H);
+      cv.width = Math.max(1, Math.round(W * scale));
+      cv.height = Math.max(1, Math.round(H * scale));
+      ctx.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
     };
 
     let t = 0;
     let raf = 0;
-    const draw = () => {
-      t += 0.016;
+    let lastFrame: number | null = null;
+    const draw = (elapsed: number) => {
+      glows ??= COLORS.map(makeGlow);
+      t += elapsed / 1000;
+      const step = elapsed / FRAME_MS;
       ctx.clearRect(0, 0, W, H);
       for (const p of spores) {
-        p.y -= p.v;
-        p.x += Math.sin(t + p.ph) * 0.3;
+        p.y -= p.v * step;
+        p.x += Math.sin(t + p.ph) * 0.3 * step;
         if (p.y < -8) {
           p.y = H + 8;
           p.x = rnd() * W;
         }
-        const a = 0.5 + 0.5 * Math.sin(t * 2 + p.ph);
-        const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 5);
-        g.addColorStop(0, `rgba(${p.c},${0.9 * a})`);
-        g.addColorStop(1, `rgba(${p.c},0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r * 5, 0, 6.28);
-        ctx.fill();
+        ctx.globalAlpha = 0.5 + 0.5 * Math.sin(t * 2 + p.ph);
+        const radius = p.r * 5;
+        ctx.drawImage(glows[p.color], p.x - radius, p.y - radius, radius * 2, radius * 2);
       }
     };
     let onScreen = true; // IntersectionObserver keeps this current
-    const runnable = () => !document.hidden && onScreen && isNight();
-    const tick = () => {
+    const runnable = () => !motion?.matches && !document.hidden && onScreen && isNight();
+    const tick = (now: number) => {
       raf = 0;
       if (!runnable()) return; // paused; start() resumes
-      draw();
+      draw(lastFrame === null ? FRAME_MS : Math.min(now - lastFrame, 50));
+      lastFrame = now;
       raf = requestAnimationFrame(tick);
     };
     const start = () => {
@@ -91,6 +108,7 @@ export function NightAmbience() {
     const stop = () => {
       cancelAnimationFrame(raf);
       raf = 0;
+      lastFrame = null;
     };
     // Going to day just freezes the last frame; the canvas fades out with --night.
     const sync = () => (runnable() ? start() : stop());
@@ -101,6 +119,7 @@ export function NightAmbience() {
     const mo = new MutationObserver(sync);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     document.addEventListener("visibilitychange", sync);
+    motion?.addEventListener("change", sync);
     // Pause while the stage is scrolled out of view.
     const io = typeof IntersectionObserver === "function"
       ? new IntersectionObserver((entries) => {
@@ -117,6 +136,7 @@ export function NightAmbience() {
       mo.disconnect();
       io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
+      motion?.removeEventListener("change", sync);
     };
   }, []);
 
