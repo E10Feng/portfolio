@@ -41,6 +41,7 @@
 .tag rect { fill: var(--ink); }
 .tag text { fill: var(--sky2); font: 600 13px var(--font-display), system-ui, sans-serif; letter-spacing: .01em; }
 .tag .k { fill: var(--accent); font: 500 9.5px var(--font-mono), ui-monospace, monospace; letter-spacing: .12em; }
+[data-theme="night"] .tag .k { fill: #A3155C; }
 
 .glowy { transition: filter .7s; }
 [data-theme="night"] .glowy { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); }
