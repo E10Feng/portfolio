@@ -24,7 +24,16 @@ npx vitest run src/lib/thoughts.test.ts  # run a single test file
 
 This is a Next.js 16 App Router portfolio site for E10 Feng. It is deployed on Vercel.
 
-**Single-page home** (`src/app/page.tsx`): `HeroSection` (a tab-switched fake code editor — `VSCodeTabBar` swaps `ETHAN.md`/`PROJECTS.md`/`RESUME.md`/`CONTACT.md` content via `TabContext`) followed by `FeaturedSection` (a project carousel, shown only on the `ETHAN.md` tab). `VSCodeTabBar` and `Footer` are mounted in the root layout; there is no separate `Navbar` or standalone scrolling `ProjectsSection`/`ResumeSection`/`ContactSection` — those were superseded by the tab/editor system and removed.
+**Single-page home** (`src/app/page.tsx`, server): an interactive isometric "floating island" with five buildings, one per section (`work`, `experience`, `writing`, `about`, `contact`). It composes `NightAmbience`, `HomeHeader` (name, status chip, `ThemeToggle`), `IslandStage` wrapping `IslandScene`, a hint line, and `IndexStrip` (a crawlable `<nav aria-label="Index">` of every section and item; a visually hidden "Skip to index" link comes first). The root layout renders only `{children}`, the theme init script and the `next/font` variables.
+
+**Island** (`src/components/island/`):
+- `IslandScene` (server) draws the SVG (`viewBox 0 0 1000 820`) from `Island`, `PodTower`, `FieldLab`, `PostBox`, `SporeLibrary`, `LapPool`, `Mutation` (night-only extras), `Hotspot`, `SceneDefs` and shared `primitives`. `buildings.ts` holds `SECTION_ORDER` and `BUILDINGS` (names, anchors, vignettes).
+- `IslandStage` (client) owns camera zoom, the side panel / bottom sheet (`SectionPanel`), keyboard and focus handling, and `?at=<section>` deep links. Pure helpers live in `stage.ts` (`cameraFor`, `urlFor`, `parseAt`).
+- `src/lib/iso/` holds the isometric projection, shape and camera-fit math.
+- `src/lib/sections.ts` builds the `SectionMap` (`getSections()` / `buildSections()`) from `src/data/*` and thoughts; the panel and `IndexStrip` both read it.
+- `src/styles/island.css` holds component CSS for the island, header, panel and index; `globals.css` holds the day/night tokens and Tailwind aliases.
+
+**Theme**: `<html data-theme="day|night">`. `src/lib/theme.ts` (`resolveTheme`, `themeInitScript`, key `island-theme`) sets it before paint (local hour, 6:00-18:59 is day, localStorage override); `ThemeToggle` flips it. Detail pages use `DetailShell` (`src/components/detail/`), which owns the back links and building vignette.
 
 **Dynamic routes**:
 - `/projects/[id]` — detail page for a project, statically generated from `src/data/projects.ts`
@@ -38,11 +47,6 @@ This is a Next.js 16 App Router portfolio site for E10 Feng. It is deployed on V
 
 **Content types** (`src/types/index.ts`): `ProjectItem` and `ResumeItem` share a `ContentBlock` type (`{ type: "text" } | { type: "image" }`). The `content` array is optional — omitting it shows "more details coming soon."
 
-**Page transition system** (`src/components/animations/`):
-- `TransitionContext` — React context with a three-phase state machine (`idle` → `expanding` → `fading`). Cards call `triggerTransition(rect, cardSnapshot)` with their `DOMRect` before navigating.
-- `ExpandOverlay` — fixed overlay that reads the stored rect and animates an expand from that position. Wraps a snapshot of the card content so the animation looks like the card expanding into the page.
-- `PageTransition` — wraps the destination page to fade in after the overlay finishes.
+**Testing**: Vitest with node environment. Component tests use `renderToStaticMarkup`. Test files: `src/lib/thoughts.test.ts`, `src/lib/motionPreferences.test.ts`, `src/lib/theme.test.ts`, `src/lib/sections.test.ts`, `src/lib/iso/iso.test.ts`, `src/components/island/stage.test.ts`, `src/components/island/primitives.test.tsx`, `src/components/island/IslandScene.test.tsx`, `src/components/island/IndexStrip.test.tsx`, `src/components/detail/DetailShell.test.tsx`.
 
-**Testing**: Vitest with node environment. Three test files exist: `src/lib/thoughts.test.ts`, `src/lib/motionPreferences.test.ts`, and `src/lib/bootSession.test.ts` — all pure-function tests in the same node-environment pattern.
-
-**Styling**: Tailwind CSS v4 (PostCSS plugin), dark mode forced via `<html class="dark">`. Color palette is zinc-based throughout.
+**Styling**: Tailwind CSS v4 (PostCSS plugin) plus `src/styles/island.css`. Colors come from the `data-theme` tokens in `globals.css` (`ink`, `ink-dim`, `accent-ink`, `panel`, `chip`, ...). Accent-colored text must use `accent-ink`; `--accent` is for fills and borders only. Fonts: Bricolage Grotesque (display), Instrument Sans (body), IBM Plex Mono (labels).

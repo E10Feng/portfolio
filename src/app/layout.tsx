@@ -3,12 +3,6 @@ import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/g
 import "./globals.css"
 import "@/styles/island.css"
 import { themeInitScript } from "@/lib/theme"
-import VSCodeTabBar from "@/components/layout/VSCodeTabBar"
-import Footer from "@/components/layout/Footer"
-import { TransitionProvider } from "@/components/animations/TransitionContext"
-import ExpandOverlay from "@/components/animations/ExpandOverlay"
-import ScanlineOverlay from "@/components/animations/ScanlineOverlay"
-import { TabProvider } from "@/context/TabContext"
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -59,15 +53,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <TabProvider>
-          <TransitionProvider>
-            <ScanlineOverlay />
-            <ExpandOverlay />
-            <VSCodeTabBar />
-            {children}
-            <Footer />
-          </TransitionProvider>
-        </TabProvider>
+        {children}
       </body>
     </html>
   )

@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { IndexStrip } from "./IndexStrip";
+import { SECTION_ORDER } from "./buildings";
+import { buildSections } from "@/lib/sections";
+import type { ProjectItem, ResumeItem } from "@/types";
+
+const sections = buildSections({
+  projects: [{ id: "alpha", title: "Alpha", description: "d", year: 2026 } as unknown as ProjectItem],
+  resume: [
+    { id: "job", organization: "Org", role: "Eng", location: "Remote", startDate: "2024", endDate: "2025" } as unknown as ResumeItem,
+  ],
+  thoughts: [],
+  about: { pitch: "p", disciplines: [{ title: "A", meta: "m", blurb: "b" }] },
+  contact: [{ label: "Email", meta: "↗", display: "e@x.com", href: "mailto:e@x.com" }],
+});
+
+describe("IndexStrip", () => {
+  const m = renderToStaticMarkup(<IndexStrip sections={sections} />);
+
+  it("is a labelled nav", () => {
+    expect(m).toContain('<nav aria-label="Index"');
+  });
+
+  it("links each section heading in SECTION_ORDER order", () => {
+    const idx = SECTION_ORDER.map((k) => m.indexOf(`href="/?at=${k}"`));
+    idx.forEach((i) => expect(i).toBeGreaterThan(-1));
+    expect([...idx].sort((a, b) => a - b)).toEqual(idx);
+  });
+
+  it("links items to their detail pages", () => {
+    expect(m).toContain('href="/projects/alpha"');
+    expect(m).toContain('href="/resume/job"');
+    expect(m).toContain('href="mailto:e@x.com"');
+  });
+});

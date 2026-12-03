@@ -135,20 +135,34 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
     };
+    // Index links (`/?at=<key>`) live outside the stage: open in place instead of navigating,
+    // since `history.replaceState` state is not driven by the router.
+    const onIndexLink = (e: MouseEvent) => {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href^='/?at=']") : null;
+      const key = a && asKey(parseAt(new URL(a.href).search));
+      if (!key) return;
+      e.preventDefault();
+      e.stopPropagation(); // capture phase: keep next/link from also pushing a route
+      if (activeRef.current !== key) open(key);
+      root.scrollIntoView({ block: "start", behavior: instant ? "auto" : "smooth" });
+    };
     const ro = new ResizeObserver(() => {
       if (activeRef.current) applyCamera(activeRef.current);
     });
     root.addEventListener("click", onClick);
+    document.addEventListener("click", onIndexLink, true);
     root.addEventListener("keydown", onKeyDown);
     window.addEventListener("keydown", onEsc);
     ro.observe(root);
     return () => {
       root.removeEventListener("click", onClick);
+      document.removeEventListener("click", onIndexLink, true);
       root.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keydown", onEsc);
       ro.disconnect();
     };
-  }, [applyCamera, close, open]);
+  }, [applyCamera, close, open, instant]);
 
   // After the first frame (getBBox needs layout): measure every building up front, so the brief
   // display toggle in measure() happens before anyone is watching, then honour `?at=<key>`.

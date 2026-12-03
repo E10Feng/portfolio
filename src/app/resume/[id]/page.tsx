@@ -34,7 +34,7 @@ export default async function ResumeDetailPage({ params }: Props) {
             <ul className="space-y-2 mb-5">
               {item.description.map((bullet, i) => (
                 <li key={i} className="font-sans text-ink-dim flex gap-2.5 text-sm">
-                  <span className="text-border-bright shrink-0 mt-0.5">—</span>{bullet}
+                  <span className="text-ink-dim shrink-0 mt-0.5">—</span>{bullet}
                 </li>
               ))}
             </ul>

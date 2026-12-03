@@ -1,7 +1,5 @@
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
-
 /* Theme tokens: day is the default, night via <html data-theme="night"> */
 :root, :root[data-theme="day"] {
   --sky1:#BFE6FF; --sky2:#FFF1DC;
@@ -35,17 +33,8 @@
 }
 
 @theme inline {
-  /* True black + orange accent palette */
-  --color-canvas: #000000;
-  --color-surface: #0d0d0d;
-  --color-surface-2: #171717;
-  --color-text: #ffffff;
-  --color-text-dim: #666666;
-  --color-accent: var(--accent);
-  --color-border: #1f1f1f;
-  --color-border-bright: #333333;
-
   /* Island theme aliases (values come from the data-theme tokens below) */
+  --color-accent: var(--accent);
   --color-ink: var(--ink);
   --color-ink-dim: var(--ink-dim);
   --color-accent-ink: var(--accent-ink);
@@ -54,14 +43,6 @@
   --color-chip: var(--chip);
   --color-sky1: var(--sky1);
   --color-sky2: var(--sky2);
-
-  /* Glow layer — intensity variants of the existing accent, not new hues */
-  --glow-soft: rgba(249, 115, 22, 0.10);
-  --glow-medium: rgba(249, 115, 22, 0.22);
-  --glow-strong: rgba(249, 115, 22, 0.4);
-
-  /* Atmosphere — decorative CRT-phosphor tint, never used as a UI/text color */
-  --scanline-tint: rgba(80, 255, 150, 0.035);
 
   /* Font families — CSS vars injected by next/font onto <html> */
   --font-family-sans: var(--font-sans), system-ui, sans-serif;
@@ -78,29 +59,4 @@ body {
   color: var(--ink);
   transition: color 0.7s;
   font-family: var(--font-sans), system-ui, sans-serif;
-}
-
-.scanline-overlay {
-  background:
-    repeating-linear-gradient(
-      0deg,
-      var(--scanline-tint) 0px,
-      var(--scanline-tint) 1px,
-      transparent 1px,
-      transparent 3px
-    ),
-    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.35) 100%);
-  background-size: 100% 100%, 100% 100%;
-  animation: scanline-drift 9s linear infinite;
-}
-
-@keyframes scanline-drift {
-  0% { background-position: 0 0, 0 0; }
-  100% { background-position: 0 48px, 0 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scanline-overlay {
-    animation: none;
-  }
 }
