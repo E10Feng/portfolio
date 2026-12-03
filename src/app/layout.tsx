@@ -12,7 +12,7 @@ import { TabProvider } from "@/context/TabContext"
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  // Variable font: omit `weight` so the full wght axis is served in one file
   variable: "--font-display",
 })
 
