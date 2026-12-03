@@ -72,7 +72,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       const cam = root?.querySelector<SVGGElement>("[data-cam]");
       if (!root || !cam) return;
       const bbox = key && measure(key);
-      cam.style.transform = cameraTransform(bbox ? cameraFor(bbox, root.clientWidth) : IDENTITY_CAMERA);
+      cam.style.transform = cameraTransform(bbox ? cameraFor(bbox, root.clientWidth, root.clientHeight) : IDENTITY_CAMERA);
     },
     [measure],
   );

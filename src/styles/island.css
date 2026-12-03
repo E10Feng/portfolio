@@ -26,8 +26,8 @@
 .toggle { width: 34px; height: 34px; border-radius: 999px; border: 1px solid var(--panel-line); background: var(--chip); color: var(--ink); display: grid; place-items: center; cursor: pointer; backdrop-filter: blur(8px); }
 .toggle svg { width: 16px; height: 16px; }
 
-/* width: 100% stops min-height transferring through aspect-ratio into a 561px min-width on phones */
-.stage { position: relative; width: 100%; aspect-ratio: 1000 / 820; min-height: 460px; }
+/* Full-viewport stage; the SVG (viewBox 1000x820, meet) is centred inside it. */
+.stage { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: 560px; }
 .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 [data-cam] { transform-box: view-box; transform-origin: 0 0; transition: transform .9s cubic-bezier(.65,0,.25,1); }
 .bob { animation: bob 7s ease-in-out infinite; }
