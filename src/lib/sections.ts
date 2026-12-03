@@ -1,4 +1,4 @@
-import { BUILDINGS, SECTION_ORDER, type SectionKey } from "@/components/island/buildings";
+import { BUILDINGS, type SectionKey } from "@/components/island/buildings";
 import { about as aboutData, type About } from "@/data/about";
 import { contactLinks, type ContactLink } from "@/data/contact";
 import { projects } from "@/data/projects";
@@ -124,7 +124,5 @@ export function getSections(): SectionMap {
   });
 }
 
-export function parseAt(search: string): SectionKey | null {
-  const v = new URLSearchParams(search).get("at");
-  return v && (SECTION_ORDER as string[]).includes(v) ? (v as SectionKey) : null;
-}
+// Defined beside the stage helpers so client components can import it without this module's fs readers.
+export { parseAt } from "@/components/island/stage";
