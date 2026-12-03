@@ -22,13 +22,13 @@ const mono = IBM_Plex_Mono({
 })
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://portfolio-e10.vercel.app"),
+  metadataBase: new URL("https://e10portfolio.vercel.app"),
   title: "E10 Feng — AI Engineering Portfolio",
   description: "Explore the portfolio of E10 Feng, an AI and Systems Engineering intern. Specializing in Python, RAG architectures, and AI-driven solutions developed at NASA and beyond.",
   openGraph: {
     title: "E10 Feng — AI Engineering Portfolio",
     description: "Explore the portfolio of E10 Feng, an AI and Systems Engineering intern. Specializing in Python, RAG architectures, and AI-driven solutions.",
-    url: "https://portfolio-e10.vercel.app",
+    url: "https://e10portfolio.vercel.app",
     siteName: "E10 Feng Portfolio",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "E10 Feng Portfolio Preview" }],
     locale: "en_US",
