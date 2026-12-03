@@ -80,7 +80,11 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   const markHot = useCallback((key: SectionKey | null) => {
     rootRef.current
       ?.querySelectorAll("[data-section]")
-      .forEach((h) => h.classList.toggle("on", h.getAttribute("data-section") === key));
+      .forEach((h) => {
+        const on = h.getAttribute("data-section") === key;
+        h.classList.toggle("on", on);
+        if (h.hasAttribute("aria-expanded")) h.setAttribute("aria-expanded", String(on));
+      });
   }, []);
 
   const open = useCallback(
@@ -90,7 +94,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       focusHeadingRef.current = true;
       applyCamera(key);
       markHot(key);
-      history.replaceState(null, "", urlFor(key, location.pathname));
+      history.replaceState(null, "", urlFor(key, location.pathname, location.search, location.hash));
       setActive(key);
     },
     [applyCamera, hotspot, markHot],
@@ -102,7 +106,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     focusHeadingRef.current = false;
     applyCamera(null);
     markHot(null);
-    history.replaceState(null, "", urlFor(null, location.pathname));
+    history.replaceState(null, "", urlFor(null, location.pathname, location.search, location.hash));
     setActive(null);
     // Return focus before the panel turns inert, so it is never stranded inside it.
     openerRef.current?.focus({ preventScroll: true });
@@ -130,7 +134,8 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       const key = asKey(hot.getAttribute("data-section"));
       if (!key) return;
       e.preventDefault(); // Space would scroll the page
-      open(key);
+      if (activeRef.current === key) close();
+      else open(key);
     };
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") close();
@@ -145,7 +150,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       e.preventDefault();
       e.stopPropagation(); // capture phase: keep next/link from also pushing a route
       if (activeRef.current !== key) open(key);
-      root.scrollIntoView({ block: "start", behavior: instant ? "auto" : "smooth" });
+      root.scrollIntoView({ block: "start", behavior: instant ? "instant" : "smooth" });
     };
     const ro = new ResizeObserver(() => {
       if (activeRef.current) applyCamera(activeRef.current);

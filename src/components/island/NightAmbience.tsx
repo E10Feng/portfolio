@@ -11,8 +11,9 @@ type Spore = { x: number; y: number; r: number; v: number; ph: number; c: string
 const isNight = () => document.documentElement.dataset.theme === "night";
 
 /**
- * Night sky layers: aurora, mist and drifting spores on one canvas (mockup 576–605).
- * The spore loop only runs at night with the tab visible, and never under reduced motion.
+ * Night mist and drifting spores, scoped to the stage area (mockup 174–180, 576–605).
+ * The spore loop only runs at night with the tab visible and the canvas on screen, and never
+ * under reduced motion.
  */
 export function NightAmbience() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -76,21 +77,23 @@ export function NightAmbience() {
         ctx.fill();
       }
     };
+    let onScreen = true; // IntersectionObserver keeps this current
+    const runnable = () => !document.hidden && onScreen && isNight();
     const tick = () => {
       raf = 0;
-      if (document.hidden || !isNight()) return; // paused; start() resumes
+      if (!runnable()) return; // paused; start() resumes
       draw();
       raf = requestAnimationFrame(tick);
     };
     const start = () => {
-      if (!raf && !document.hidden && isNight()) raf = requestAnimationFrame(tick);
+      if (!raf && runnable()) raf = requestAnimationFrame(tick);
     };
     const stop = () => {
       cancelAnimationFrame(raf);
       raf = 0;
     };
     // Going to day just freezes the last frame; the canvas fades out with --night.
-    const sync = () => (document.hidden || !isNight() ? stop() : start());
+    const sync = () => (runnable() ? start() : stop());
 
     size();
     const ro = new ResizeObserver(size);
@@ -98,19 +101,27 @@ export function NightAmbience() {
     const mo = new MutationObserver(sync);
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     document.addEventListener("visibilitychange", sync);
+    // Pause while the stage is scrolled out of view.
+    const io = typeof IntersectionObserver === "function"
+      ? new IntersectionObserver((entries) => {
+          onScreen = entries[entries.length - 1].isIntersecting;
+          sync();
+        })
+      : null;
+    io?.observe(cv);
     start();
 
     return () => {
       stop();
       ro.disconnect();
       mo.disconnect();
+      io?.disconnect();
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
 
   return (
     <>
-      <div className="aurora" aria-hidden="true" />
       <div className="mist" aria-hidden="true" />
       <canvas ref={canvasRef} className="spores" aria-hidden="true" />
     </>

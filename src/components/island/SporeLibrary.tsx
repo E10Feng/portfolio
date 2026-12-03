@@ -59,12 +59,11 @@ export function SporeLibrary({ interactive = true }: { interactive?: boolean }) 
                 y={0}
                 transform={`translate(${x + 3.6} ${y + 6}) rotate(90)`}
                 fill="#fff"
-                fontFamily="IBM Plex Mono, monospace"
                 fontSize={8}
-                fontWeight={600}
+                fontWeight={500}
                 letterSpacing={1}
                 className="glown neonflick"
-                style={neon(col)}
+                style={neon(col, { fontFamily: "var(--font-plex), ui-monospace, monospace" })}
               >
                 {txt}
               </text>

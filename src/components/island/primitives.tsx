@@ -174,12 +174,11 @@ export function NeonText({
     <text
       transform={m}
       fill="#fff"
-      fontFamily="IBM Plex Mono, monospace"
       fontSize={size}
-      fontWeight={600}
+      fontWeight={500}
       letterSpacing={1.5}
       className="glown neonflick"
-      style={{ "--n": color } as React.CSSProperties}
+      style={{ "--n": color, fontFamily: "var(--font-plex), ui-monospace, monospace" } as React.CSSProperties}
     >
       {text}
     </text>

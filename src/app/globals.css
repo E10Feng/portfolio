@@ -45,18 +45,31 @@
   --color-sky2: var(--sky2);
 
   /* Font families — CSS vars injected by next/font onto <html> */
-  --font-family-sans: var(--font-sans), system-ui, sans-serif;
-  --font-family-display: var(--font-display), system-ui, sans-serif;
-  --font-family-code: var(--font-mono), monospace;
+  --font-sans: var(--font-instrument), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), system-ui, sans-serif;
+  --font-code: var(--font-plex), ui-monospace, monospace;
+  --font-mono: var(--font-plex), ui-monospace, monospace;
 }
 
 html {
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   background: radial-gradient(120% 90% at 50% 0%, var(--sky1), var(--sky2)) fixed;
   color: var(--ink);
   transition: color 0.7s;
-  font-family: var(--font-sans), system-ui, sans-serif;
+  font-family: var(--font-instrument), system-ui, sans-serif;
 }

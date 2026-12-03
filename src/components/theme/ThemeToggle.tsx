@@ -26,7 +26,6 @@ export default function ThemeToggle() {
     <button
       type="button"
       className="toggle"
-      aria-pressed={theme === "night"}
       aria-label={theme === "night" ? "Switch to day" : "Switch to night"}
       onClick={flip}
     >

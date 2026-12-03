@@ -33,4 +33,15 @@ describe("IndexStrip", () => {
     expect(m).toContain('href="/resume/job"');
     expect(m).toContain('href="mailto:e@x.com"');
   });
+
+  it("links to all writing under Writing", () => {
+    expect(m).toContain('href="/thoughts"');
+  });
+
+  it("does not render an empty list for a section without items", () => {
+    // sections here have no thoughts, so writing has no items
+    const writing = m.slice(m.indexOf('href="/?at=writing"'), m.indexOf('href="/?at=about"'));
+    expect(writing).not.toContain("<ul></ul>");
+    expect(m).not.toContain("<ul></ul>");
+  });
 });

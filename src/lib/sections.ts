@@ -46,6 +46,12 @@ const kicker = (key: SectionKey) => `${BUILDINGS[key].name} · ${LABELS[key]}`;
 
 const monthYear = new Intl.DateTimeFormat("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
 
+/** "May 2026"; "" for a missing or malformed date (Intl throws RangeError on those). */
+function formatMonthYear(date: string | undefined): string {
+  const d = new Date(date as string);
+  return Number.isNaN(d.getTime()) ? "" : monthYear.format(d);
+}
+
 export function buildSections(input: SectionInput): SectionMap {
   const sortKey = (p: ProjectItem) => p.date ?? `${p.year}-01-01`;
   const work = [...input.projects]
@@ -84,7 +90,7 @@ export function buildSections(input: SectionInput): SectionMap {
       intro: "Ideas released into the network.",
       items: input.thoughts.map((t): SectionItem => ({
         title: t.title,
-        meta: monthYear.format(new Date(t.date)),
+        meta: formatMonthYear(t.date),
         blurb: t.excerpt,
         href: `/thoughts/${t.slug}`,
       })),

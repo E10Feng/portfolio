@@ -24,6 +24,15 @@ describe("buildSections", () => {
     const w = buildSections(base).work;
     expect(w.items.map((i) => i.href)).toEqual(["/projects/a", "/projects/b", "/projects/c"]);
   });
+  it("does not throw on a missing or malformed thought date", () => {
+    const bad = [
+      { slug: "a", title: "A", date: "", excerpt: "e" },
+      { slug: "b", title: "B", date: "not-a-date", excerpt: "e" },
+      { slug: "c", title: "C", date: undefined as unknown as string, excerpt: "e" },
+    ];
+    const w = buildSections({ ...base, thoughts: bad }).writing;
+    expect(w.items.map((i) => i.meta)).toEqual(["", "", ""]);
+  });
   it("keeps experience order and formats meta", () => {
     const e = buildSections(base).experience;
     expect(e.items.map((i) => i.href)).toEqual(["/resume/x", "/resume/y"]);

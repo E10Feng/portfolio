@@ -44,6 +44,8 @@ export function Hotspot({
       data-section={section}
       role="button"
       tabIndex={0}
+      aria-expanded="false"
+      aria-controls="section-panel"
       aria-label={`${name}: open ${kicker.toLowerCase()}`}
     >
       {children}

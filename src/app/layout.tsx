@@ -7,18 +7,18 @@ import { themeInitScript } from "@/lib/theme"
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
   // Variable font: omit `weight` so the full wght axis is served in one file
-  variable: "--font-display",
+  variable: "--font-bricolage",
 })
 
 const sans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-instrument",
 })
 
 const mono = IBM_Plex_Mono({
   subsets: ["latin"],
   weight: ["400", "500"],
-  variable: "--font-mono",
+  variable: "--font-plex",
 })
 
 export const metadata: Metadata = {

@@ -23,8 +23,10 @@ function Item({ item }: { item: SectionItem }) {
     );
   }
   if (item.external) {
+    // Only web links open a new tab; mailto:/tel: hand off to the OS.
+    const web = /^https?:/i.test(item.href);
     return (
-      <a className="item" href={item.href} target="_blank" rel="noopener noreferrer">
+      <a className="item" href={item.href} {...(web ? { target: "_blank", rel: "noopener noreferrer" } : {})}>
         <ItemBody item={item} />
       </a>
     );
@@ -46,7 +48,7 @@ export function SectionPanel({ section, onClose }: { section: Section | null; on
   const open = section !== null;
 
   return (
-    <aside className={open ? "panel open" : "panel"} aria-live="polite" inert={!open}>
+    <aside id="section-panel" className={open ? "panel open" : "panel"} aria-live="polite" inert={!open}>
       {shown && (
         <>
           <button type="button" className="x" aria-label="Back to island" onClick={onClose}>

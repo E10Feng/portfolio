@@ -1,7 +1,7 @@
 import { IDENTITY_CAMERA, fitCamera, type BBox, type Camera } from "@/lib/iso";
 import { SECTION_ORDER, type SectionKey } from "./buildings";
 
-/** Stage width (px) at and above which the panel sits beside the island instead of below it. */
+/** Stage width (px) above which the panel sits beside the island instead of below it. */
 export const WIDE_STAGE = 600;
 const FIT = { maxScale: 2.3, maxW: 520, maxH: 560 } as const;
 
@@ -34,7 +34,7 @@ export function cameraFor(bbox: BBox, stageWidth: number, stageHeight: number): 
   const ox = (stageWidth - VIEW_W * s) / 2;
   const oy = (stageHeight - VIEW_H * s) / 2;
   const top = HEADER_PX;
-  if (stageWidth >= WIDE_STAGE) {
+  if (stageWidth > WIDE_STAGE) {
     const panelLeft = stageWidth - PANEL_INSET_PX - Math.min(PANEL_MAX_W, PANEL_FRACTION * stageWidth);
     const right = panelLeft - SIDE_GAP_PX;
     const bottom = Math.max(top + 120, stageHeight - PANEL_INSET_PX - 8);
@@ -55,8 +55,12 @@ export function cameraFor(bbox: BBox, stageWidth: number, stageHeight: number): 
 }
 
 /** URL reflecting the open section, for history.replaceState. */
-export function urlFor(key: SectionKey | null, pathname: string): string {
-  return key ? `${pathname}?at=${key}` : pathname;
+export function urlFor(key: SectionKey | null, pathname: string, search = "", hash = ""): string {
+  const params = new URLSearchParams(search);
+  if (key) params.set("at", key);
+  else params.delete("at");
+  const q = params.toString();
+  return `${pathname}${q ? `?${q}` : ""}${hash}`;
 }
 
 /**

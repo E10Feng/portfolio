@@ -44,6 +44,16 @@ describe("cameraFor", () => {
     }
   });
 
+  it("treats a stage of exactly 600px as narrow (matches the CSS container query)", () => {
+    const r = pixelRect(tall, 600, 800);
+    const sheetTop = 800 * (1 - 0.52) - 12;
+    expect(r.bottom).toBeLessThanOrEqual(sheetTop - 1);
+    // wide layout would centre the building in the left band instead of the viewport middle
+    expect((r.left + r.right) / 2).toBeCloseTo(300, 0);
+    // one pixel wider is the side-panel layout
+    expect(pixelRect(tall, 601, 800).right).toBeLessThanOrEqual(601 - 16 - Math.min(340, 0.46 * 601) - 8);
+  });
+
   it("zooms a narrow phone view well beyond the unzoomed island", () => {
     // 390x844: the whole island is 0.39 px/unit; a tall building should be magnified clearly.
     expect(cameraFor(tall, 390, 844).k).toBeGreaterThan(1);
@@ -51,6 +61,11 @@ describe("cameraFor", () => {
 });
 
 describe("urlFor", () => {
+  it("changes only `at`, keeping other params and the hash", () => {
+    expect(urlFor("work", "/", "?utm=1&at=about", "#x")).toBe("/?utm=1&at=work#x");
+    expect(urlFor(null, "/", "?utm=1&at=about", "#x")).toBe("/?utm=1#x");
+    expect(urlFor("work", "/", "", "")).toBe("/?at=work");
+  });
   it("adds ?at= for a section", () => {
     expect(urlFor("work", "/")).toBe("/?at=work");
     expect(urlFor("writing", "/")).toBe("/?at=writing");
