@@ -2,6 +2,38 @@
 
 @variant dark (&:where(.dark, .dark *));
 
+/* Theme tokens: day is the default, night via <html data-theme="night"> */
+:root, :root[data-theme="day"] {
+  --sky1:#BFE6FF; --sky2:#FFF1DC;
+  --grass1:#A6E57F; --grass2:#55BD6E; --lipL:#4FAE5F; --lipR:#3E9A52;
+  --soilL1:#E0A46B; --soilL2:#BE7C4C; --soilR1:#A9683E; --soilR2:#85502F;
+  --rockL1:#9A8AA3; --rockL2:#6E5E7C; --rockR1:#6A5A78; --rockR2:#4A3D58;
+  --glass1:rgba(235,250,255,.9); --glass2:rgba(140,210,240,.6); --edge:#FFFFFF;
+  --wallL1:#FFFDF8; --wallL2:#EDE6D8; --wallR1:#DCD3C2; --wallR2:#C6BBA7; --roof1:#FFC47A; --roof2:#FF9C5B;
+  --leaf1:#9BE36F; --leaf2:#3E9E52; --trunk:#9C6B43;
+  --cap1:#FF8C78; --cap2:#E0453E; --stalk1:#FFF8EA; --stalk2:#EADBC0;
+  --water1:#8FE3FF; --water2:#3AAFE6; --stone1:#F3ECDF; --stone2:#D8CCB8; --path:#F6EBD3;
+  --solar1:#3D5DAE; --solar2:#6C8EE0; --win:#CDEBFF; --glow:#7CF08C; --root:#9A7656;
+  --accent:#FF7A59; --ink:#1E2B3A; --ink-dim:#5A6B7D;
+  --panel:rgba(255,255,255,.84); --panel-line:rgba(255,255,255,.95); --chip:rgba(255,255,255,.6);
+  --night:0;
+}
+:root[data-theme="night"] {
+  --sky1:#090E24; --sky2:#22134A;
+  --grass1:#1F6A5E; --grass2:#0F3F43; --lipL:#12504B; --lipR:#0D3E3C;
+  --soilL1:#43305A; --soilL2:#2D1F42; --soilR1:#2A1C3C; --soilR2:#1B1229;
+  --rockL1:#2E2550; --rockL2:#1B1536; --rockR1:#1C1638; --rockR2:#110C24;
+  --glass1:rgba(90,255,235,.32); --glass2:rgba(30,110,150,.4); --edge:#6FFFF0;
+  --wallL1:#2E3A5C; --wallL2:#252F4D; --wallR1:#1F2843; --wallR2:#182036; --roof1:#FF5FB0; --roof2:#C23A8A;
+  --leaf1:#24917E; --leaf2:#0E4F4C; --trunk:#3D2C46;
+  --cap1:#7DFFF2; --cap2:#1FBFB8; --stalk1:#D9FFF8; --stalk2:#8FD8D0;
+  --water1:#4E7BFF; --water2:#1B2A8F; --stone1:#3A4569; --stone2:#283254; --path:#2E3B5C;
+  --solar1:#1C2A6E; --solar2:#4A3BA8; --win:#FFD36B; --glow:#B8FF4A; --root:#6FFFF0;
+  --accent:#FF4FA3; --ink:#EAF6FF; --ink-dim:#9DB2CB;
+  --panel:rgba(14,18,42,.84); --panel-line:rgba(111,255,240,.35); --chip:rgba(20,26,60,.6);
+  --night:1;
+}
+
 @theme inline {
   /* True black + orange accent palette */
   --color-canvas: #000000;
@@ -9,9 +41,18 @@
   --color-surface-2: #171717;
   --color-text: #ffffff;
   --color-text-dim: #666666;
-  --color-accent: #f97316;
+  --color-accent: var(--accent);
   --color-border: #1f1f1f;
   --color-border-bright: #333333;
+
+  /* Island theme aliases (values come from the data-theme tokens below) */
+  --color-ink: var(--ink);
+  --color-ink-dim: var(--ink-dim);
+  --color-panel: var(--panel);
+  --color-panel-line: var(--panel-line);
+  --color-chip: var(--chip);
+  --color-sky1: var(--sky1);
+  --color-sky2: var(--sky2);
 
   /* Glow layer — intensity variants of the existing accent, not new hues */
   --glow-soft: rgba(249, 115, 22, 0.10);
@@ -32,8 +73,9 @@ html {
 }
 
 body {
-  background-color: #000000;
-  color: #ffffff;
+  background: radial-gradient(120% 90% at 50% 0%, var(--sky1), var(--sky2)) fixed;
+  color: var(--ink);
+  transition: color 0.7s;
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 

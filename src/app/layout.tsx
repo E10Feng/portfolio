@@ -1,6 +1,8 @@
 import type { Metadata } from "next"
-import { Syne, DM_Sans, Fira_Code } from "next/font/google"
+import { Bricolage_Grotesque, Instrument_Sans, IBM_Plex_Mono } from "next/font/google"
 import "./globals.css"
+import "@/styles/island.css"
+import { themeInitScript } from "@/lib/theme"
 import VSCodeTabBar from "@/components/layout/VSCodeTabBar"
 import Footer from "@/components/layout/Footer"
 import { TransitionProvider } from "@/components/animations/TransitionContext"
@@ -8,20 +10,20 @@ import ExpandOverlay from "@/components/animations/ExpandOverlay"
 import ScanlineOverlay from "@/components/animations/ScanlineOverlay"
 import { TabProvider } from "@/context/TabContext"
 
-const display = Syne({
+const display = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-display",
 })
 
-const sans = DM_Sans({
+const sans = Instrument_Sans({
   subsets: ["latin"],
   variable: "--font-sans",
 })
 
-const mono = Fira_Code({
+const mono = IBM_Plex_Mono({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
+  weight: ["400", "500"],
   variable: "--font-mono",
 })
 
@@ -47,7 +49,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`dark ${display.variable} ${sans.variable} ${mono.variable}`}>
+    <html
+      lang="en"
+      data-theme="day"
+      suppressHydrationWarning
+      className={`${display.variable} ${sans.variable} ${mono.variable}`}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+      </head>
       <body>
         <TabProvider>
           <TransitionProvider>
