@@ -1,30 +1,50 @@
-import { fitCamera, type BBox, type Camera, type Point } from "@/lib/iso";
+import { IDENTITY_CAMERA, fitCamera, type BBox, type Camera } from "@/lib/iso";
 import { SECTION_ORDER, type SectionKey } from "./buildings";
 
 /** Stage width (px) at and above which the panel sits beside the island instead of below it. */
 export const WIDE_STAGE = 600;
-const WIDE_TARGET: Point = [330, 430];
 const FIT = { maxScale: 2.3, maxW: 520, maxH: 560 } as const;
 
-/** Scene viewBox, and the bottom-sheet geometry (must match `.panel` in island.css). */
+/** Scene viewBox (IslandScene `viewBox="0 0 1000 820"`, preserveAspectRatio meet). */
 const VIEW_W = 1000;
 const VIEW_H = 820;
-const HEADER_PX = 96; // title + toggle pinned at the top
-const SHEET_FRACTION = 0.52; // panel max-height on narrow stages
+// Mirrors `.top` (title + toggle pinned at the top) in island.css.
+const HEADER_PX = 96;
+// Mirrors `.panel` in the `@container (max-width: 600px)` block of island.css: max-height 52%, bottom 12px.
+const SHEET_FRACTION = 0.52;
 const SHEET_GAP_PX = 24; // sheet bottom margin (12) + breathing room (12)
+// Mirrors `.panel` in island.css: `right: 16px; width: min(340px, 46%)`.
+const PANEL_MAX_W = 340;
+const PANEL_FRACTION = 0.46;
+const PANEL_INSET_PX = 16;
+const SIDE_GAP_PX = 16; // breathing room between building and side panel
+
+const valid = (n: number) => Number.isFinite(n) && n > 0;
 
 /**
- * Camera that flies a building (bbox in scene units) clear of the panel.
- * Wide: to the point left of the side panel. Narrow: centred in the band between the header
- * and the bottom sheet, with the band's size capping the zoom (so it stays large but never
- * runs under the sheet). The stage letterboxes the viewBox (meet), so the band is converted
- * from pixels to scene units.
+ * Camera that flies a building (bbox in scene units) clear of the panel. The stage letterboxes
+ * the viewBox (meet), so both layouts work in pixels and convert to scene units:
+ * - Wide: centred in the band left of the side panel, below the header, band capping the zoom.
+ * - Narrow: centred in the band between the header and the bottom sheet, band capping the zoom.
+ * Non-positive or non-finite stage sizes return the identity camera.
  */
 export function cameraFor(bbox: BBox, stageWidth: number, stageHeight: number): Camera {
-  if (stageWidth >= WIDE_STAGE) return fitCamera(bbox, { target: WIDE_TARGET, ...FIT });
+  if (!valid(stageWidth) || !valid(stageHeight)) return IDENTITY_CAMERA;
   const s = Math.min(stageWidth / VIEW_W, stageHeight / VIEW_H);
+  const ox = (stageWidth - VIEW_W * s) / 2;
   const oy = (stageHeight - VIEW_H * s) / 2;
   const top = HEADER_PX;
+  if (stageWidth >= WIDE_STAGE) {
+    const panelLeft = stageWidth - PANEL_INSET_PX - Math.min(PANEL_MAX_W, PANEL_FRACTION * stageWidth);
+    const right = panelLeft - SIDE_GAP_PX;
+    const bottom = Math.max(top + 120, stageHeight - PANEL_INSET_PX - 8);
+    return fitCamera(bbox, {
+      target: [((right / 2) - ox) / s, ((top + bottom) / 2 - oy) / s],
+      maxScale: FIT.maxScale,
+      maxW: Math.min(FIT.maxW, right / s),
+      maxH: Math.min(FIT.maxH, (bottom - top) / s),
+    });
+  }
   const bottom = Math.max(top + 120, stageHeight * (1 - SHEET_FRACTION) - SHEET_GAP_PX);
   return fitCamera(bbox, {
     target: [VIEW_W / 2, ((top + bottom) / 2 - oy) / s],

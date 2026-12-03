@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { fitCamera } from "@/lib/iso";
 import { cameraFor, urlFor } from "./stage";
 
 /** Pixel rect of a scene bbox after the camera, on a stage that letterboxes the 1000x820 viewBox. */
@@ -17,21 +16,20 @@ describe("cameraFor", () => {
   const tall = { x: 100, y: 100, width: 200, height: 400 };
   const wideBox = { x: 100, y: 100, width: 480, height: 300 };
 
-  it("targets the left-of-panel point on wide stages", () => {
-    expect(cameraFor(tall, 800, 800)).toEqual(
-      fitCamera(tall, { target: [330, 430], maxScale: 2.3, maxW: 520, maxH: 560 }),
-    );
-    expect(cameraFor(tall, 600, 900)).toEqual(cameraFor(tall, 800, 900));
-  });
-
-  it.each([[1280, 800], [1440, 900], [1024, 768]])("keeps the building clear of the side panel at %ix%i", (w, h) => {
+  it.each([[1280, 800], [1440, 900], [1024, 768], [768, 1024], [844, 560]])("keeps the building clear of the side panel at %ix%i", (w, h) => {
     for (const box of [tall, wideBox]) {
       const r = pixelRect(box, w, h);
       const panelLeft = w - 16 - Math.min(340, 0.46 * w);
-      expect(r.right).toBeLessThan(panelLeft);
-      expect(r.left).toBeGreaterThan(0);
-      expect(r.top).toBeGreaterThan(70);
-      expect(r.bottom).toBeLessThan(h);
+      expect(r.right).toBeLessThanOrEqual(panelLeft - 8);
+      expect(r.left).toBeGreaterThanOrEqual(0);
+      expect(r.top).toBeGreaterThanOrEqual(96 - 1);
+      expect(r.bottom).toBeLessThanOrEqual(h);
+    }
+  });
+
+  it("returns the identity camera for unusable stage sizes", () => {
+    for (const [w, h] of [[0, 800], [800, 0], [NaN, 800], [800, Infinity], [-1, -1]]) {
+      expect(cameraFor(tall, w, h)).toEqual({ tx: 0, ty: 0, k: 1 });
     }
   });
 
