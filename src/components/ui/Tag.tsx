@@ -4,10 +4,12 @@ interface TagProps {
   onClick?: () => void
 }
 
+const base = "font-code text-[10.5px] text-ink-dim bg-chip border border-panel-line rounded-full px-2 py-0.5"
+
 export default function Tag({ label, href, onClick }: TagProps) {
-  const cls = "font-code text-xs text-text-dim bg-surface-2 px-2 py-0.5 rounded hover:text-accent transition-colors"
+  const cls = `${base} hover:text-accent-ink transition-colors`
 
   if (href) return <a href={href} className={cls}>{label}</a>
   if (onClick) return <button onClick={onClick} className={`${cls} cursor-pointer`}>{label}</button>
-  return <span className="font-code text-xs text-text-dim bg-surface-2 px-2 py-0.5 rounded">{label}</span>
+  return <span className={base}>{label}</span>
 }

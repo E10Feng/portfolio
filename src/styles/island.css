@@ -139,3 +139,11 @@ canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 @media (hover: none) {
   .tag { opacity: 1; transform: none; }
 }
+
+/* Detail pages */
+.detail-root { border-radius: 0; overflow: visible; }
+.detail-fade { animation: detail-in .4s ease both; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .detail-fade { animation: none; }
+}
