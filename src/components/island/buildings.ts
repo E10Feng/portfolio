@@ -21,7 +21,7 @@ export type Building = {
 };
 
 export const BUILDINGS: Record<SectionKey, Building> = {
-  work: { name: "Pod Tower", kicker: "WORK", anchor: [499, 60], vignette: [409, 62, 169, 324] },
+  work: { name: "Pod Tower", kicker: "PROJECTS", anchor: [499, 60], vignette: [409, 62, 169, 324] },
   experience: { name: "Field Lab", kicker: "EXPERIENCE", anchor: [720, 307], vignette: [581, 309, 251, 197] },
   writing: { name: "Spore Library", kicker: "WRITING", anchor: [312, 307], vignette: [213, 292, 198, 224] },
   about: { name: "Lap Pool", kicker: "ABOUT", anchor: [521, 437], vignette: [407, 439, 227, 171] },

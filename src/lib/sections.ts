@@ -35,7 +35,7 @@ export interface SectionInput {
 }
 
 const LABELS: Record<SectionKey, string> = {
-  work: "Work",
+  work: "Projects",
   experience: "Experience",
   writing: "Writing",
   about: "About",
