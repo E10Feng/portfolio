@@ -20,7 +20,7 @@ describe("cameraFor", () => {
     const r = pixelRect({ x: 252, y: 80, width: 496, height: 295 }, w, h, "work");
     expect(r.left).toBeGreaterThanOrEqual(11);
     expect(r.right).toBeLessThanOrEqual(w - 11);
-    expect(r.top).toBeGreaterThanOrEqual(123);
+    expect(r.top).toBeGreaterThanOrEqual(173);
     expect(r.bottom).toBeLessThanOrEqual(h - 69);
     expect(r.k).toBeGreaterThan(1);
   });
@@ -31,7 +31,7 @@ describe("cameraFor", () => {
       const panelLeft = w - 16 - Math.min(340, 0.46 * w);
       expect(r.right).toBeLessThanOrEqual(panelLeft - 8);
       expect(r.left).toBeGreaterThanOrEqual(0);
-      expect(r.top).toBeGreaterThanOrEqual(124 - 1);
+      expect(r.top).toBeGreaterThanOrEqual(174 - 1);
       expect(r.bottom).toBeLessThanOrEqual(h);
     }
   });
@@ -46,7 +46,7 @@ describe("cameraFor", () => {
     for (const box of [tall, wideBox]) {
       const r = pixelRect(box, w, h);
       const sheetTop = h * (1 - 0.52) - 12;
-      expect(r.top).toBeGreaterThanOrEqual(124 - 1);
+      expect(r.top).toBeGreaterThanOrEqual(174 - 1);
       expect(r.bottom).toBeLessThanOrEqual(sheetTop - 1);
       expect(r.left).toBeGreaterThanOrEqual(0);
       expect(r.right).toBeLessThanOrEqual(w);

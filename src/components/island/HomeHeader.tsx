@@ -5,7 +5,11 @@ export function HomeHeader() {
     <header className="top">
       <div className="who">
         <h1>Ethan Feng</h1>
-        <p>WashU Swammer, FDAI @ Makai Labs, and someone who believes in AI for good</p>
+        <p>
+          WashU Swammer,<br />
+          FDAI @ Makai Labs,<br />
+          and someone who believes in AI for good
+        </p>
       </div>
       <div className="ctrls">
         <span className="status mono">
