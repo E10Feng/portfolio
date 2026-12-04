@@ -14,7 +14,7 @@ export function HomeHeader() {
       <div className="ctrls">
         <span className="status mono">
           <i aria-hidden="true" />
-          incoming Jan 2027
+          Incoming Jan 2027
         </span>
         <ThemeToggle />
       </div>

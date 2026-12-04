@@ -11,7 +11,7 @@ export function generateStaticParams() {
 }
 
 const typeLabel: Record<string, string> = {
-  education: "education", work: "work", research: "research", internship: "internship", athletics: "athletics",
+  education: "Education", work: "Work", research: "Research", internship: "Internship", athletics: "Athletics",
 }
 
 export default async function ResumeDetailPage({ params }: Props) {
@@ -74,7 +74,7 @@ export default async function ResumeDetailPage({ params }: Props) {
               })}
             </div>
           ) : (
-            <p className="font-sans text-ink-dim italic">more details coming soon.</p>
+            <p className="font-sans text-ink-dim italic">More details coming soon.</p>
           )}
       </div>
     </DetailShell>

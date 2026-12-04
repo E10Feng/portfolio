@@ -30,19 +30,19 @@ export default async function ProjectDetailPage({ params }: Props) {
               {project.links.github && (
                 <a href={project.links.github} target="_blank" rel="noopener noreferrer"
                   className="font-sans text-sm text-ink-dim hover:text-accent-ink transition-colors flex items-center gap-1.5">
-                  <Github size={14} /> code
+                  <Github size={14} /> Code
                 </a>
               )}
               {project.links.paper && (
                 <a href={project.links.paper} target="_blank" rel="noopener noreferrer"
                   className="font-sans text-sm text-ink-dim hover:text-accent-ink transition-colors flex items-center gap-1.5">
-                  <FileText size={14} /> paper
+                  <FileText size={14} /> Paper
                 </a>
               )}
               {project.links.demo && (
                 <a href={project.links.demo} target="_blank" rel="noopener noreferrer"
                   className="font-sans text-sm text-ink-dim hover:text-accent-ink transition-colors flex items-center gap-1.5">
-                  <ExternalLink size={14} /> demo
+                  <ExternalLink size={14} /> Demo
                 </a>
               )}
             </div>
@@ -67,7 +67,7 @@ export default async function ProjectDetailPage({ params }: Props) {
               })}
             </div>
           ) : (
-            <p className="font-sans text-ink-dim italic">more details coming soon.</p>
+            <p className="font-sans text-ink-dim italic">More details coming soon.</p>
           )}
       </div>
     </DetailShell>

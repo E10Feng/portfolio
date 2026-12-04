@@ -12,7 +12,7 @@ interface Props {
 
 export function DetailShell({ section, back, children }: Props) {
   const b = BUILDINGS[section];
-  const link = back ?? { href: `/?at=${section}`, label: `← back to the ${b.name}` };
+  const link = back ?? { href: `/?at=${section}`, label: `← Back to the ${b.name}` };
   return (
     <main className="island-root detail-root min-h-screen px-6 py-6">
       <div className="detail-fade mx-auto max-w-3xl">

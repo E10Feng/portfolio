@@ -3,10 +3,10 @@ import { ProjectItem } from "@/types"
 export const projects: ProjectItem[] = [
   {
     id: "western-blot-mcp",
-    title: "western blot mcp",
+    title: "Western Blot MCP",
     description:
-      "an mcp server that plugs into claude desktop to analyze western blot images — returns structured json with bands, lanes, and qc flags instead of variable prose, with step-by-step reasoning chains for reproducible lab workflows",
-    techStack: ["python", "mcp", "gemini", "litellm", "uv", "pytest"],
+      "An MCP server that plugs into Claude Desktop to analyze western blot images — returns structured JSON with bands, lanes, and QC flags instead of variable prose, with step-by-step reasoning chains for reproducible lab workflows",
+    techStack: ["Python", "MCP", "Gemini", "LiteLLM", "uv", "pytest"],
     links: {
       github: "https://github.com/E10Feng/western-blot-mcp",
     },
@@ -23,8 +23,8 @@ export const projects: ProjectItem[] = [
     id: "balance-well",
     title: "BalanceWell",
     description:
-      "duolingo but for rehab — a mobile-first pwa helping older adults (65+) reduce fall risk through daily balance exercises — personalized plans with lottie animations, a gemini-powered ai coach that adapts each day's plan, and email + push reminders",
-    techStack: ["next.js", "neon", "drizzle orm", "nextauth", "gemini", "vercel ai sdk", "resend", "web push", "pwa", "tailwind css"],
+      "Duolingo but for rehab — a mobile-first PWA helping older adults (65+) reduce fall risk through daily balance exercises — personalized plans with Lottie animations, a Gemini-powered AI coach that adapts each day's plan, and email + push reminders",
+    techStack: ["Next.js", "Neon", "Drizzle ORM", "NextAuth", "Gemini", "Vercel AI SDK", "Resend", "Web Push", "PWA", "Tailwind CSS"],
     links: {
       github: "https://github.com/E10Feng/balance-app",
       demo: "https://balance-app-brown.vercel.app",
@@ -42,8 +42,8 @@ export const projects: ProjectItem[] = [
     id: "gradyou8",
     title: "gradYOU8",
     description:
-      "upload your washu transcript and get a full graduation audit — which requirements you've satisfied, what's remaining, and an ai chat to answer questions about your degree",
-    techStack: ["fastapi", "python", "react", "vite", "minimax", "rag"],
+      "Upload your WashU transcript and get a full graduation audit — which requirements you've satisfied, what's remaining, and an AI chat to answer questions about your degree",
+    techStack: ["FastAPI", "Python", "React", "Vite", "MiniMax", "RAG"],
     links: {
       github: "https://github.com/E10Feng/gradYOU8",
     },
@@ -60,8 +60,8 @@ export const projects: ProjectItem[] = [
     id: "cyberclaw-city",
     title: "CyberClaw City",
     description:
-      "a 3d explorable visualization of an ai agent architecture — navigate through districts representing memory, the build pipeline, job search tools, skills, and more",
-    techStack: ["next.js", "react three fiber", "three.js", "typescript", "zustand", "framer motion"],
+      "A 3D explorable visualization of an AI agent architecture — navigate through districts representing memory, the build pipeline, job search tools, skills, and more",
+    techStack: ["Next.js", "React Three Fiber", "Three.js", "TypeScript", "Zustand", "Framer Motion"],
     links: {
       github: "https://github.com/E10Feng/cyberclaw-city",
       demo: "https://cyberclaw-city.vercel.app",
@@ -72,10 +72,10 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "portfolio-website",
-    title: "portfolio website",
+    title: "Portfolio Website",
     description:
-      "a website to showcase my projects, research, and amazing personality :)",
-    techStack: ["typescript", "next.js", "tailwind css", "framer motion"],
+      "A website to showcase my projects, research, and amazing personality :)",
+    techStack: ["TypeScript", "Next.js", "Tailwind CSS", "Framer Motion"],
     links: {
       github: "https://github.com/E10Feng/portfolio#",
     },
@@ -85,10 +85,10 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "swell1-publication",
-    title: "lrrc8/swell1 publication",
+    title: "LRRC8/SWELL1 Publication",
     description:
-      "my work on the role of lrrc8/swell1 in skeletal muscle cell recruitment and regeneration was incorporated into a science advances publication!",
-    techStack: ["wet lab", "western blot", "cryogenic tissue sectioning", "microscopy", "animal husbandry"],
+      "My work on the role of LRRC8/SWELL1 in skeletal muscle cell recruitment and regeneration was incorporated into a Science Advances publication!",
+    techStack: ["Wet lab", "Western blot", "Cryogenic tissue sectioning", "Microscopy", "Animal husbandry"],
     links: {
       paper: "https://www.science.org/doi/10.1126/sciadv.adt6366",
     },
@@ -96,7 +96,7 @@ export const projects: ProjectItem[] = [
     year: 2025,
     content: [
       { type: "text", content: "Click the paper link to view the publication!" },
-      { type: "text", content: "I studied the role of lrrc8/swell1 in skeletal muscle cell recruitment and regeneration. The abstract for my contribution to the paper is given below:" },
+      { type: "text", content: "I studied the role of LRRC8/SWELL1 in skeletal muscle cell recruitment and regeneration. The abstract for my contribution to the paper is given below:" },
       {
         type: "text", content: "The recruitment of muscle satellite cells in response to injury is essential for the maintenance and growth of skeletal muscle and LRRC8 is an important factor in this process. Our previous studies show that LRRC8-deficient muscle satellite cells have impaired recovery from acute injury via cardiotoxin injection; here, we studied a more physiological and pathophysiological eccentric contraction injury model. Subjecting WT and LRRC8 knockout mice to a 10-day eccentric contraction protocol showed no differences in recovery between WT and KO groups but confirmed the efficacy of this protocol at inducing injury and subsequent satellite cell recruitment. Further, we piloted a novel progressive resistance exercise (PRE) model to determine if differences in skeletal muscle hypertrophy could be observed. Though there were no significant differences in muscle mass over the 4-week protocol, WT mice exhibited a trend toward increased adipose tissue mass—an interesting and unexpected result that may be explored in future studies. The physiological and translational nature of these experiments provides relevance for athletes, older adults, and patients suffering from muscle injury or chronic disease. Identifying the LRRC8 complex as a factor in skeletal muscle recovery and growth could establish a future target for drug or gene therapy. "
       }
@@ -104,10 +104,10 @@ export const projects: ProjectItem[] = [
   },
   {
     id: "derm-fairness-project",
-    title: "dermatology fairness project",
+    title: "Dermatology Fairness Project",
     description:
-      "investigated how synthetic dermatology medical images could augment training data sets to improve fairness between skin tones in machine learning classification models",
-    techStack: ["python", "pytorch", "gans", "ml"],
+      "Investigated how synthetic dermatology medical images could augment training data sets to improve fairness between skin tones in machine learning classification models",
+    techStack: ["Python", "PyTorch", "GANs", "ML"],
     links: {
       github: "https://github.com/E10Feng/derm_fairness_project",
     },

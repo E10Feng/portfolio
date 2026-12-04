@@ -12,7 +12,7 @@ describe("DetailShell", () => {
 
   it("links back to the section's building and shows a non-interactive vignette", () => {
     expect(m).toContain('href="/?at=work"');
-    expect(m).toContain("back to the Pod Tower");
+    expect(m).toContain("Back to the Pod Tower");
     expect(m).toContain(`viewBox="${BUILDINGS.work.vignette.join(" ")}"`);
     expect(m).not.toContain('role="button"');
   });

@@ -29,7 +29,7 @@ export default async function ThoughtPostPage({ params }: PageProps) {
   if (!thought) notFound()
 
   return (
-    <DetailShell section="writing" back={{ href: '/thoughts', label: '← all writing' }}>
+    <DetailShell section="writing" back={{ href: '/thoughts', label: '← All writing' }}>
       <article>
         <header className="mb-12">
           <h1 className="font-display font-bold text-4xl md:text-5xl text-ink mb-5 leading-tight">
