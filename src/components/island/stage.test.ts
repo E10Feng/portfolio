@@ -1,20 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { cameraFor, urlFor } from "./stage";
+import { cameraFor, urlFor, viewportCamera } from "./stage";
 
 /** Pixel rect of a scene bbox after the camera, on a stage that letterboxes the 1000x820 viewBox. */
-function pixelRect(box: { x: number; y: number; width: number; height: number }, w: number, h: number) {
-  const c = cameraFor(box, w, h);
+function pixelRect(box: { x: number; y: number; width: number; height: number }, w: number, h: number, section?: Parameters<typeof cameraFor>[3]) {
+  const c = viewportCamera(cameraFor(box, w, h, section), w, h);
   const s = Math.min(w / 1000, h / 820);
   const ox = (w - 1000 * s) / 2;
   const oy = (h - 820 * s) / 2;
-  const px = (x: number) => ox + s * (c.k * x + c.tx);
-  const py = (y: number) => oy + s * (c.k * y + c.ty);
+  const px = (x: number) => (ox + s * x) * c.k + c.tx;
+  const py = (y: number) => (oy + s * y) * c.k + c.ty;
   return { left: px(box.x), right: px(box.x + box.width), top: py(box.y), bottom: py(box.y + box.height), k: c.k };
 }
 
 describe("cameraFor", () => {
   const tall = { x: 100, y: 100, width: 200, height: 400 };
   const wideBox = { x: 100, y: 100, width: 480, height: 300 };
+
+  it.each([[1280, 800], [390, 700]])("keeps the tower and its callouts in view at %ix%i", (w, h) => {
+    const r = pixelRect({ x: 252, y: 80, width: 496, height: 295 }, w, h, "work");
+    expect(r.left).toBeGreaterThanOrEqual(11);
+    expect(r.right).toBeLessThanOrEqual(w - 11);
+    expect(r.top).toBeGreaterThanOrEqual(123);
+    expect(r.bottom).toBeLessThanOrEqual(h - 69);
+    expect(r.k).toBeGreaterThan(1);
+  });
 
   it.each([[1280, 800], [1440, 900], [1024, 768], [768, 1024], [844, 560]])("keeps the building clear of the side panel at %ix%i", (w, h) => {
     for (const box of [tall, wideBox]) {

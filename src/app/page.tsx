@@ -21,7 +21,7 @@ export default function Home() {
             <IslandScene />
           </IslandStage>
           <NightAmbience />
-          <p className="hint-line mono">tap a pod or building to explore</p>
+          <p className="hint-line mono">tap a building to explore</p>
         </div>
       </main>
     </>

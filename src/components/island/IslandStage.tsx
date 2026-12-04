@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { cameraTransform, IDENTITY_CAMERA, type BBox } from "@/lib/iso";
 import { prefersReducedMotion } from "@/lib/motionPreferences";
 import type { SectionMap } from "@/lib/sections";
 import { SECTION_ORDER, type SectionKey } from "./buildings";
 import { IslandIndex } from "./IslandIndex";
+import { PodProjectsOpen } from "./PodProjectLayer";
 import { SectionPanel } from "./SectionPanel";
-import { cameraFor, parseAt, urlFor } from "./stage";
+import { cameraFor, parseAt, urlFor, viewportCamera } from "./stage";
 
 const HINT_MS = 3200;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
@@ -29,6 +30,7 @@ const asKey = (v: string | null): SectionKey | null =>
  */
 export function IslandStage({ sections, children }: { sections: SectionMap; children: ReactNode }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const cameraRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<SectionKey | null>(null);
   const [hint, setHint] = useState(true);
   const instant = useSyncExternalStore(subscribeReducedMotion, prefersReducedMotion, () => false);
@@ -55,7 +57,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       if (hit) return hit;
       const g = hotspot(key);
       if (!g) return null;
-      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .pod-label, .n-only")];
+      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .n-only")];
       skip.forEach((el) => (el.style.display = "none"));
       const b = g.getBBox();
       skip.forEach((el) => (el.style.display = ""));
@@ -70,10 +72,22 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   const applyCamera = useCallback(
     (key: SectionKey | null) => {
       const root = rootRef.current;
-      const cam = root?.querySelector<SVGGElement>("[data-cam]");
+      const cam = cameraRef.current;
       if (!root || !cam) return;
-      const bbox = key && measure(key);
-      cam.style.transform = cameraTransform(bbox ? cameraFor(bbox, root.clientWidth, root.clientHeight) : IDENTITY_CAMERA);
+      let bbox = key && measure(key);
+      const labels = key === "work" ? root.querySelector<SVGGElement>("#pod-projects")?.getBBox() : null;
+      if (bbox && labels && labels.width > 0) {
+        const x = Math.min(bbox.x, labels.x);
+        const y = Math.min(bbox.y, labels.y);
+        bbox = {
+          x, y,
+          width: Math.max(bbox.x + bbox.width, labels.x + labels.width) - x,
+          height: Math.max(bbox.y + bbox.height, labels.y + labels.height) - y,
+        };
+      }
+      const { clientWidth: width, clientHeight: height } = root;
+      const camera = bbox ? viewportCamera(cameraFor(bbox, width, height, key ?? undefined), width, height) : IDENTITY_CAMERA;
+      cam.style.transform = cameraTransform(camera);
     },
     [measure],
   );
@@ -85,16 +99,16 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
         const on = h.getAttribute("data-section") === key;
         h.classList.toggle("on", on);
         if (h.hasAttribute("aria-expanded")) h.setAttribute("aria-expanded", String(on));
+        if (h.getAttribute("data-section") === "work") h.setAttribute("tabindex", on ? "-1" : "0");
       });
   }, []);
 
   const open = useCallback(
     (key: SectionKey, opener?: HTMLElement) => {
       activeRef.current = key;
-      const building = hotspot(key);
-      openerRef.current = opener ?? (key === "work" ? building?.querySelector<SVGAElement>(".pod-link") ?? null : building);
+      openerRef.current = opener ?? hotspot(key);
       focusHeadingRef.current = true;
-      applyCamera(key);
+      if (key !== "work") applyCamera(key);
       markHot(key);
       history.replaceState(null, "", urlFor(key, location.pathname, location.search, location.hash));
       setActive(key);
@@ -118,7 +132,13 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   // Clicks, Enter/Space, Esc and resize.
   useEffect(() => {
     const root = rootRef.current;
-    if (!root) return;
+    const camera = cameraRef.current;
+    if (!root || !camera) return;
+    const onCameraTransition = (event: TransitionEvent) => {
+      if (event.target === camera && event.propertyName === "transform") {
+        camera.classList.toggle("camera-moving", event.type === "transitionrun");
+      }
+    };
     const hotFrom = (target: EventTarget | null) => {
       const el = target instanceof Element ? target.closest('[data-section][role="button"]') : null;
       return el && root.contains(el) ? el : null;
@@ -159,12 +179,18 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     root.addEventListener("click", onClick);
     root.addEventListener("click", onIndexLink, true);
     root.addEventListener("keydown", onKeyDown);
+    camera.addEventListener("transitionrun", onCameraTransition);
+    camera.addEventListener("transitionend", onCameraTransition);
+    camera.addEventListener("transitioncancel", onCameraTransition);
     window.addEventListener("keydown", onEsc);
     ro.observe(root);
     return () => {
       root.removeEventListener("click", onClick);
       root.removeEventListener("click", onIndexLink, true);
       root.removeEventListener("keydown", onKeyDown);
+      camera.removeEventListener("transitionrun", onCameraTransition);
+      camera.removeEventListener("transitionend", onCameraTransition);
+      camera.removeEventListener("transitioncancel", onCameraTransition);
       window.removeEventListener("keydown", onEsc);
       ro.disconnect();
     };
@@ -187,19 +213,29 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     return () => clearTimeout(id);
   }, []);
 
-  // After the panel renders (and stops being inert), move focus to its heading.
+  // Move focus into the opened view after it becomes available.
   useEffect(() => {
     if (!active || !focusHeadingRef.current) return;
     focusHeadingRef.current = false;
-    rootRef.current?.querySelector<HTMLElement>(".panel h2")?.focus({ preventScroll: true });
+    rootRef.current?.querySelector<HTMLElement | SVGElement>(
+      active === "work" ? ".pod-link" : ".panel h2",
+    )?.focus({ preventScroll: true });
   }, [active]);
 
-  const cls = ["stage", hint && "hint", active && "zoomed", instant && "instant"].filter(Boolean).join(" ");
+  const workOpen = active === "work";
+  useLayoutEffect(() => {
+    if (workOpen) applyCamera("work");
+  }, [applyCamera, workOpen]);
+
+  const cls = ["stage", hint && "hint", active && "zoomed", workOpen && "work-zoomed", instant && "instant"].filter(Boolean).join(" ");
   return (
     <div ref={rootRef} className={cls}>
       <IslandIndex active={active} />
-      {children}
-      <SectionPanel section={active ? sections[active] : null} onClose={close} />
+      <div ref={cameraRef} data-cam="">
+        <PodProjectsOpen.Provider value={workOpen}>{children}</PodProjectsOpen.Provider>
+      </div>
+      {workOpen && <button className="tower-back" type="button" onClick={close}>Back to island</button>}
+      <SectionPanel section={active && !workOpen ? sections[active] : null} onClose={close} />
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function IslandIndex({ active }: { active: SectionKey | null }) {
             key={key}
             href={`/?at=${key}`}
             data-index-section={key}
-            aria-controls="section-panel"
+            aria-controls={key === "work" ? "pod-projects" : "section-panel"}
             aria-expanded={active === key}
           >
             {BUILDINGS[key].kicker}

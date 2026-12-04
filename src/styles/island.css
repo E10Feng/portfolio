@@ -28,8 +28,13 @@
 
 /* Full-viewport stage; the SVG (viewBox 1000x820, meet) is centred inside it. */
 .stage { position: relative; width: 100%; height: 100vh; height: 100svh; min-height: min(560px, 100svh); overflow: clip; }
-.stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-[data-cam] { transform-box: view-box; transform-origin: 0 0; transition: transform .9s cubic-bezier(.65,0,.25,1); }
+[data-cam] {
+  position: absolute; inset: 0; transform-origin: 0 0;
+  transition: transform .65s cubic-bezier(.4,0,.2,1);
+}
+[data-cam] > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+[data-theme="night"] [data-cam] { will-change: transform; }
+[data-theme="night"] .camera-moving svg * { animation-play-state: paused; }
 .bob { animation: bob 7s ease-in-out infinite; }
 @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
 
@@ -44,12 +49,19 @@
 .tag .k { fill: var(--accent); font: 500 9.5px var(--font-plex), ui-monospace, monospace; letter-spacing: .12em; }
 [data-theme="night"] .tag .k { fill: #A3155C; }
 
-.pod-link { cursor: pointer; }
-.pod-link:hover, .pod-link:focus-visible { filter: drop-shadow(0 0 5px var(--edge)); }
-.pod-label { opacity: 0; pointer-events: none; }
-.pod-link:hover .pod-label, .pod-link:focus-visible .pod-label { opacity: 1; }
-.pod-label rect { fill: var(--ink); }
-.pod-label text { fill: var(--sky2); font: 600 14px var(--font-bricolage), system-ui, sans-serif; }
+.work-zoomed .hot[data-section="work"] { transform: none; filter: none; pointer-events: none; }
+.work-zoomed .hot:not([data-section="work"]) { opacity: .35; }
+.pod-link { cursor: pointer; outline: none; }
+.pod-link path { stroke: var(--accent-ink); stroke-width: 1.5; }
+.pod-link circle { fill: var(--accent-ink); }
+.pod-label { fill: var(--panel); stroke: var(--panel-line); stroke-width: 1.5; }
+.pod-link text { fill: var(--ink); font: 650 17px var(--font-bricolage), system-ui, sans-serif; pointer-events: none; }
+.pod-link:is(:hover, :focus-visible) .pod-label { stroke: var(--accent-ink); stroke-width: 2.5; }
+.tower-back {
+  position: absolute; z-index: 3; bottom: 16px; left: 50%; translate: -50% 0;
+  min-height: 44px; padding-inline: 16px; border: 1px solid var(--panel-line);
+  border-radius: 999px; background: var(--panel); color: var(--ink); cursor: pointer;
+}
 
 .glowy { transition: filter .7s; }
 [data-theme="night"] .glowy { filter: drop-shadow(0 0 4px var(--glow)) drop-shadow(0 0 10px var(--glow)); }
@@ -148,7 +160,6 @@ canvas.spores { position: absolute; inset: 0; width: 100%; height: 100%; pointer
 
 @media (hover: none) {
   .tag { opacity: 1; transform: none; }
-  .stage:not(.zoomed) .pod-label { opacity: 1; }
 }
 
 /* Detail pages */

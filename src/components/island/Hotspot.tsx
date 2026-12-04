@@ -45,7 +45,7 @@ export function Hotspot({
       role="button"
       tabIndex={0}
       aria-expanded="false"
-      aria-controls="section-panel"
+      aria-controls={section === "work" ? "pod-projects" : "section-panel"}
       aria-label={`${name}: open ${kicker.toLowerCase()}`}
     >
       {children}

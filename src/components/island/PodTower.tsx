@@ -2,6 +2,8 @@ import { Fragment, type CSSProperties } from "react";
 import { ellipseRadii, project as P, smoothPath, type Point } from "@/lib/iso";
 import { newestProjectsFirst, projects } from "@/data/projects";
 import { Bracket, Bush, IsoCylinder, Shroom } from "./primitives";
+import { Hotspot } from "./Hotspot";
+import { PodProjectLayer } from "./PodProjectLayer";
 import { NightOnly } from "./Mutation";
 
 const PODS = newestProjectsFirst(projects).reverse().map((project, i, ordered) => {
@@ -24,30 +26,18 @@ const TOP = P(3.4, 3.4, 7.8);
 export function PodTower({ interactive = true }: { interactive?: boolean }) {
   const vd = smoothPath(VINE);
   return (
-    <g data-section="work" aria-hidden={interactive ? undefined : true}>
+    <Hotspot section="work" interactive={interactive}>
       <IsoCylinder x={3.4} y={3.4} z={0} r={1.5} h={0.35} side="url(#stone)" top="var(--stone1)" />
       <IsoCylinder x={3.4} y={3.4} z={0.35} r={0.28} h={7.4} side="url(#glassS)" top="var(--edge)" edge="var(--edge)" />
       {PODS.map(({ project, z, r, cx, cy }) => {
         const wl = P(cx, cy, z + 0.2);
-        const labelX = wl[0] + ellipseRadii(r).rx + 9;
-        const art = (
-          <>
+        return (
+          <Fragment key={project.id}>
             <IsoCylinder x={cx} y={cy} z={z} r={r} h={0.56} side="url(#glassS)" top="url(#glassT)" edge="var(--edge)" />
             <ellipse cx={wl[0]} cy={wl[1] + 4} rx={ellipseRadii(r).rx * 0.55} ry={4} fill="var(--win)" opacity={0.7} className="gloww" />
             <Bush x={cx - 0.5} y={cy + 0.3} z={z + 0.56} s={0.55} />
             <Bush x={cx + 0.4} y={cy - 0.2} z={z + 0.56} s={0.45} />
-          </>
-        );
-        return interactive ? (
-          <a key={project.id} className="pod-link" href={`/projects/${project.id}`} aria-label={project.title} tabIndex={0}>
-            {art}
-            <g className="pod-label" aria-hidden="true">
-              <rect x={labelX} y={wl[1] - 14} width={project.title.length * 8 + 18} height={24} rx={8} />
-              <text x={labelX + 9} y={wl[1] + 3}>{project.title}</text>
-            </g>
-          </a>
-        ) : (
-          <Fragment key={project.id}>{art}</Fragment>
+          </Fragment>
         );
       })}
       {/* turbine */}
@@ -96,6 +86,39 @@ export function PodTower({ interactive = true }: { interactive?: boolean }) {
         <Shroom x={3.1} y={3.6} s={1.3} z={7.75} />
         <Shroom x={3.7} y={3.2} s={0.9} z={7.75} />
       </NightOnly>
-    </g>
+    </Hotspot>
+  );
+}
+
+/** Drawn over the scene so labels and their hit areas stay above the other buildings. */
+export function PodProjects() {
+  return (
+    <PodProjectLayer>
+      {PODS.map(({ project, z, r, cx, cy }, i) => {
+        const [x, y] = P(cx, cy, z + 0.2);
+        const right = i % 2 === 1;
+        const width = 176;
+        const boxX = right ? 572 : 428 - width;
+        const edge = right ? boxX : boxX + width;
+        const podEdge = x + ellipseRadii(r).rx * (right ? 0.78 : -0.78);
+        const split = project.title.length > 19 ? project.title.lastIndexOf(" ", 19) : -1;
+        const lines = split > 0 ? [project.title.slice(0, split), project.title.slice(split + 1)] : [project.title];
+        const center = boxX + width / 2;
+
+        return (
+          <a key={project.id} className="pod-link" href={`/projects/${project.id}`} aria-label={project.title} tabIndex={0}>
+            <rect x={x - ellipseRadii(r).rx * 0.85} y={y - 13} width={ellipseRadii(r).rx * 1.7} height={26} fill="transparent" />
+            <path d={`M ${podEdge} ${y} H ${edge}`} />
+            <circle cx={podEdge} cy={y} r={3} />
+            <rect className="pod-label" x={boxX} y={y - 21} width={width} height={42} rx={9} />
+            <text x={center} y={y} textAnchor="middle" dominantBaseline="central" aria-hidden="true">
+              {lines.map((line, index) => (
+                <tspan key={line} x={center} y={y + (index - (lines.length - 1) / 2) * 17}>{line}</tspan>
+              ))}
+            </text>
+          </a>
+        );
+      })}
+    </PodProjectLayer>
   );
 }

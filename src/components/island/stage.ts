@@ -21,6 +21,18 @@ const SIDE_GAP_PX = 16; // breathing room between building and side panel
 
 const valid = (n: number) => Number.isFinite(n) && n > 0;
 
+/** Move the entire rendered scene in CSS pixels, preserving its SVG letterbox. */
+export function viewportCamera(camera: Camera, width: number, height: number): Camera {
+  const scale = Math.min(width / VIEW_W, height / VIEW_H);
+  const x = (width - VIEW_W * scale) / 2;
+  const y = (height - VIEW_H * scale) / 2;
+  return {
+    k: camera.k,
+    tx: camera.tx * scale + x * (1 - camera.k),
+    ty: camera.ty * scale + y * (1 - camera.k),
+  };
+}
+
 /**
  * Camera that flies a building (bbox in scene units) clear of the panel. The stage letterboxes
  * the viewBox (meet), so both layouts work in pixels and convert to scene units:
@@ -28,12 +40,21 @@ const valid = (n: number) => Number.isFinite(n) && n > 0;
  * - Narrow: centred in the band between the header and the bottom sheet, band capping the zoom.
  * Non-positive or non-finite stage sizes return the identity camera.
  */
-export function cameraFor(bbox: BBox, stageWidth: number, stageHeight: number): Camera {
+export function cameraFor(bbox: BBox, stageWidth: number, stageHeight: number, section?: SectionKey): Camera {
   if (!valid(stageWidth) || !valid(stageHeight)) return IDENTITY_CAMERA;
   const s = Math.min(stageWidth / VIEW_W, stageHeight / VIEW_H);
   const ox = (stageWidth - VIEW_W * s) / 2;
   const oy = (stageHeight - VIEW_H * s) / 2;
   const top = HEADER_PX;
+  if (section === "work") {
+    const bottom = Math.max(top + 1, stageHeight - 70);
+    return fitCamera(bbox, {
+      target: [VIEW_W / 2, ((top + bottom) / 2 - oy) / s],
+      maxScale: FIT.maxScale,
+      maxW: Math.min(880, (stageWidth - 24) / s),
+      maxH: (bottom - top) / s,
+    });
+  }
   if (stageWidth > WIDE_STAGE) {
     const panelLeft = stageWidth - PANEL_INSET_PX - Math.min(PANEL_MAX_W, PANEL_FRACTION * stageWidth);
     const right = panelLeft - SIDE_GAP_PX;
