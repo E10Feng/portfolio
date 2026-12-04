@@ -11,7 +11,7 @@ export function generateStaticParams() {
 }
 
 const typeLabel: Record<string, string> = {
-  education: "education", work: "work", research: "research", internship: "internship",
+  education: "education", work: "work", research: "research", internship: "internship", athletics: "athletics",
 }
 
 export default async function ResumeDetailPage({ params }: Props) {
@@ -27,7 +27,7 @@ export default async function ResumeDetailPage({ params }: Props) {
               {item.type.map((t) => (
                 <span key={t} className="font-code text-xs text-ink-dim">{typeLabel[t]}</span>
               ))}
-              <span className="font-code text-xs text-ink-dim">{item.startDate} — {item.endDate}</span>
+              <span className="font-code text-xs text-ink-dim">{[item.startDate, item.endDate].filter(Boolean).join(" — ")}</span>
             </div>
             <h1 className="font-display font-bold text-5xl text-ink mt-2 mb-1">{item.role}</h1>
             <p className="font-sans text-sm text-accent-ink mb-5">{item.organization} · {item.location}</p>

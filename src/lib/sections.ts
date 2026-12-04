@@ -76,7 +76,7 @@ export function buildSections(input: SectionInput): SectionMap {
       intro: "From wet lab to mission systems to clinical AI.",
       items: input.resume.map((r): SectionItem => ({
         title: r.organization,
-        meta: `${r.startDate} – ${r.endDate}`,
+        meta: [r.startDate, r.endDate].filter(Boolean).join(" – "),
         blurb: `${r.role} · ${r.location}`,
         href: `/resume/${r.id}`,
       })),
@@ -106,7 +106,7 @@ export function buildSections(input: SectionInput): SectionMap {
       key: "contact",
       kicker: kicker("contact"),
       heading: "Send a message",
-      intro: "Open to full-time roles. Detroit or remote.",
+      intro: "Based in Princeton, NJ.",
       items: input.contact.map((c): SectionItem => ({
         title: c.label,
         meta: c.meta,

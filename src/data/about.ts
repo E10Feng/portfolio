@@ -3,25 +3,24 @@ export interface About {
   disciplines: { title: string; meta: string; blurb: string }[];
 }
 
-// DRAFT copy: Ethan to rewrite
 export const about: About = {
   pitch:
-    "Computational biologist turned AI engineer. Building clinical AI at RediMinds; previously NASA.",
+    "I’m a computational biologist and AI engineer who builds retrieval systems and agents for healthcare. I’m joining Makai Labs as a Forward Deployed AI Analyst in January 2027.",
   disciplines: [
     {
       title: "Biologist",
       meta: "WashU",
-      blurb: "B.S. Computational Biology, 3.9 GPA. Wet lab to imaging AI.",
+      blurb: "B.S. in Computational Biology with a Computer Science minor and a 3.9 GPA. My research spans muscle regeneration, medical imaging, and ML fairness.",
     },
     {
       title: "Engineer",
-      meta: "RediMinds",
-      blurb: "RAG, LangGraph, FastAPI, Next.js, mostly in healthcare.",
+      meta: "RediMinds & NASA",
+      blurb: "At RediMinds, I built an AI system that cut medical necessity review time by about 95%. At NASA, I built a hybrid graph-vector retrieval system for biomedical flight controllers.",
     },
     {
       title: "Swimmer",
       meta: "7× All-American",
-      blurb: "NCAA DIII. Lap counts taught me patience with training loops.",
+      blurb: "WashU varsity swimmer, NCAA finalist, and CSCAA Individual Scholar All-American.",
     },
   ],
 };

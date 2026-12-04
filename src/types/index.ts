@@ -18,7 +18,7 @@ export interface ProjectItem {
   content?: ContentBlock[]
 }
 
-export type ResumeItemType = "education" | "work" | "research" | "internship"
+export type ResumeItemType = "education" | "work" | "research" | "internship" | "athletics"
 
 export interface ResumeItem {
   id: string
@@ -26,7 +26,7 @@ export interface ResumeItem {
   organization: string
   role: string
   startDate: string
-  endDate: string
+  endDate?: string
   location: string
   description: string[]
   technologies?: string[]
