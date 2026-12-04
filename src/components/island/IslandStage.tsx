@@ -12,6 +12,7 @@ import { cameraFor, parseAt, urlFor, viewportCamera } from "./stage";
 
 const HINT_MS = 3200;
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+const CATEGORY_LINKS = "#index [data-index-section]";
 
 function subscribeReducedMotion(onChange: () => void) {
   if (typeof window.matchMedia !== "function") return () => {};
@@ -40,6 +41,16 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   const openerRef = useRef<HTMLElement | SVGElement | null>(null);
   const focusHeadingRef = useRef(false);
   const bboxes = useRef(new Map<SectionKey, BBox>());
+  const categoryPositions = useRef(new Map<HTMLElement, DOMRect>());
+  const categoryAnimations = useRef(new Map<HTMLElement, Animation>());
+
+  const captureCategories = useCallback(() => {
+    categoryPositions.current.clear();
+    if (prefersReducedMotion()) return;
+    rootRef.current?.querySelectorAll<HTMLElement>(CATEGORY_LINKS).forEach((link) => {
+      categoryPositions.current.set(link, link.getBoundingClientRect());
+    });
+  }, []);
 
   const hotspot = useCallback(
     (key: SectionKey) => rootRef.current?.querySelector<SVGGraphicsElement>(`[data-section="${key}"]`) ?? null,
@@ -105,6 +116,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
 
   const open = useCallback(
     (key: SectionKey, opener?: HTMLElement) => {
+      captureCategories();
       activeRef.current = key;
       openerRef.current = opener ?? hotspot(key);
       focusHeadingRef.current = true;
@@ -113,11 +125,12 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       history.replaceState(null, "", urlFor(key, location.pathname, location.search, location.hash));
       setActive(key);
     },
-    [applyCamera, hotspot, markHot],
+    [applyCamera, captureCategories, hotspot, markHot],
   );
 
   const close = useCallback(() => {
     if (!activeRef.current) return;
+    captureCategories();
     activeRef.current = null;
     focusHeadingRef.current = false;
     applyCamera(null);
@@ -127,7 +140,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
     // Return focus before the panel turns inert, so it is never stranded inside it.
     openerRef.current?.focus({ preventScroll: true });
     openerRef.current = null;
-  }, [applyCamera, markHot]);
+  }, [applyCamera, captureCategories, markHot]);
 
   // Clicks, Enter/Space, Esc and resize.
   useEffect(() => {
@@ -226,6 +239,35 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   useLayoutEffect(() => {
     if (workOpen) applyCamera("work");
   }, [applyCamera, workOpen]);
+
+  useLayoutEffect(() => {
+    // Measure the destination in the new layout, then animate from the last visible positions.
+    // Capturing before the state change also handles reversing the zoom midway through.
+    const animations = categoryAnimations.current;
+    const positions = categoryPositions.current;
+    if (!instant) {
+      positions.forEach((from, link) => {
+        const to = link.getBoundingClientRect();
+        if (!to.width || !to.height || typeof link.animate !== "function") return;
+        const x = from.left + (from.width - to.width) / 2 - to.left;
+        const y = from.top + (from.height - to.height) / 2 - to.top;
+        if (Math.abs(x) + Math.abs(y) + Math.abs(from.width - to.width) + Math.abs(from.height - to.height) < 1) return;
+        const animation = link.animate([
+          { transform: `translate(${x}px, ${y}px) scale(${from.width / to.width}, ${from.height / to.height})` },
+          { transform: "none" },
+        ], { duration: 540, easing: "cubic-bezier(.4,0,.2,1)" });
+        animations.set(link, animation);
+        animation.onfinish = () => {
+          if (animations.get(link) === animation) animations.delete(link);
+        };
+      });
+    }
+    positions.clear();
+    return () => {
+      animations.forEach((animation) => animation.cancel());
+      animations.clear();
+    };
+  }, [active, instant]);
 
   const cls = ["stage", hint && "hint", active && "zoomed", workOpen && "work-zoomed", instant && "instant"].filter(Boolean).join(" ");
   return (
