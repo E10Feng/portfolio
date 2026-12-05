@@ -58,9 +58,8 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
   );
 
   /**
-   * Building bbox in scene units (the camera's space), cached per section. Labels and
-   * night-only mutations are excluded (display:none drops them from getBBox) so framing is the
-   * same in both themes and mid-grow, and matches the mockup's day-geometry camera.
+   * Building bbox in scene units, cached per section. Exclude labels, night-only
+   * mutations, and animated artwork whose untransformed geometry is outside the building.
    */
   const measure = useCallback(
     (key: SectionKey): BBox | null => {
@@ -68,7 +67,7 @@ export function IslandStage({ sections, children }: { sections: SectionMap; chil
       if (hit) return hit;
       const g = hotspot(key);
       if (!g) return null;
-      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .n-only")];
+      const skip = [...g.querySelectorAll<SVGElement>(":scope > .tag, .n-only, [data-camera-ignore]")];
       skip.forEach((el) => (el.style.display = "none"));
       const b = g.getBBox();
       skip.forEach((el) => (el.style.display = ""));

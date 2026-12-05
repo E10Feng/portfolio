@@ -67,6 +67,7 @@ describe("IslandScene", () => {
     const motion = m.indexOf("<animateMotion");
     expect(motion).toBeGreaterThan(about);
     expect(motion).toBeLessThan(contact);
+    expect(m.slice(about, motion)).toContain('data-camera-ignore=""');
   });
 
   it("contains no NaN or undefined", () => {

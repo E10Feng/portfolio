@@ -80,7 +80,7 @@ export function LapPool({ interactive = true }: { interactive?: boolean }) {
       </NightOnly>
 
       {/* swimmer (both themes) */}
-      <g>
+      <g data-camera-ignore="">
         <ellipse cx={0} cy={0} rx={9} ry={3} fill="#fff" opacity={0.6} className="glowc" />
         <circle cx={0} cy={-2} r={3.4} fill="var(--accent)" />
         <animateMotion
