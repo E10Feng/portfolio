@@ -5,22 +5,22 @@ export interface About {
 
 export const about: About = {
   pitch:
-    "I’m a computational biologist and AI engineer who builds retrieval systems and agents for healthcare. I’m joining Makai Labs as a Forward Deployed AI Analyst in January 2027.",
+    "I'm a recent WashU grad (bio + cs) who now works in AI for healthcare. Joining Makai Labs as a Forward Deployed AI Analyst in Jan 2027.",
   disciplines: [
     {
       title: "Biologist",
       meta: "WashU",
-      blurb: "B.S. in Computational Biology with a Computer Science minor and a 3.9 GPA. My research spans muscle regeneration, medical imaging, and ML fairness.",
+      blurb: "B.S. computational biology with cs minor. prior research experience in wet labs and ml for medical imaging. i’m interested in AI for life sciences and health!",
     },
     {
       title: "Engineer",
       meta: "RediMinds & NASA",
-      blurb: "At RediMinds, I built an AI system that cut medical necessity review time by about 95%. At NASA, I built a hybrid graph-vector retrieval system for biomedical flight controllers.",
+      blurb: "1+ year of experience software and ai engineering in healthcare and aerospace domains. proven track record building production grade systems and agents in high trust & high compliance environments",
     },
     {
       title: "Swimmer",
       meta: "7× All-American",
-      blurb: "WashU varsity swimmer, NCAA finalist, and CSCAA Individual Scholar All-American.",
+      blurb: "WashU swammer, 7x NCAA All-American, CSCAA Individual Scholar All-American, WashU sophomore & senior athlete of the year finalist",
     },
   ],
 };

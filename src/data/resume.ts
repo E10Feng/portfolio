@@ -8,7 +8,7 @@ export const resumeItems: ResumeItem[] = [
     role: "Forward Deployed AI Analyst",
     startDate: "Incoming Jan 2027",
     location: "New York, NY / remote",
-    description: ["Will build and deploy AI workflows for client teams."],
+    description: ["i’ll be embedded directly with clients and will build/deploy AI automation systems to streamline their workflows"],
   },
   {
     id: "rediminds-co-op",
